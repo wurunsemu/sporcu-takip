@@ -25,16 +25,16 @@
       ['3–4 saat önce', 'Alışık olunan, KH ağırlıklı, düşük yağ ve posalı ana öğün'],
       ['1 saat önce', 'Küçük, kolay sindirilen KH + su'],
       ['Sırasında', '60 dakikayı aşan yoğun eforda KH-elektrolit içeceği'],
-      ['Sonrasında', 'KH + ~0,3 g/kg protein; kaybedilen kilonun %125\'i kadar sıvı']
+      ['Sonrasında', 'KH + ~0,3 g/kg protein; kaybedilen vücut ağırlığının %125\'i kadar sıvı']
     ],
     takviye: [], referans: [], kaynaklar: [K.acsm, K.reds]
   };
   const KATEGORI = {
     raket: { ad: 'Raket / aralıklı', izle: ['Aynı gün çok maç: maç arası KH ve sıvı', 'Ter kaybı', 'Sıçrama ve çeviklik testleri'], testler: [['Dikey sıçrama (CMJ)', 'cm'], ['505 çeviklik', 'sn'], ['Yo-Yo IR1', 'm']] },
     dayaniklilik: { ad: 'Dayanıklılık', izle: ['Yüksek hacimde enerji kullanılabilirliği', 'Demir durumu (ferritin)', 'HRV ve dinlenik nabız', 'Uzun seansta KH alımı'], testler: [['Eşik nabzı', 'atım/dk'], ['VO₂maks', 'ml/kg/dk'], ['5 km süresi', 'sn']] },
-    siklet: { ad: 'Dövüş / siklet', izle: ['Haftalık kilo değişimi', 'Hızlı kilo kaybı ve sıvı kısıtlaması', 'Kilo tartısından sonra toparlanma', 'Yağsız kütlenin korunması'], testler: [['Dikey sıçrama (CMJ)', 'cm'], ['Kavrama kuvveti', 'kg'], ['Şınav (1 dk)', 'tekrar']] },
+    siklet: { ad: 'Dövüş / siklet', izle: ['Haftalık vücut ağırlığı değişimi', 'Hızlı vücut ağırlığı kaybı ve sıvı kısıtlaması', 'Resmî tartıdan sonra toparlanma', 'Yağsız kütlenin korunması'], testler: [['Dikey sıçrama (CMJ)', 'cm'], ['Kavrama kuvveti', 'kg'], ['Şınav (1 dk)', 'tekrar']] },
     kuvvet: { ad: 'Kuvvet / güç', izle: ['Protein dağılımı', 'Yağsız kütle değişimi', 'Kalite antrenmanı öncesi KH'], testler: [['Squat 1TM', 'kg'], ['Dikey sıçrama (CMJ)', 'cm'], ['30 m sprint', 'sn']] },
-    estetik: { ad: 'Estetik', izle: ['Enerji kullanılabilirliği (REDs riski yüksek grup)', 'Adet düzeni', 'Kemik sağlığı: kalsiyum, D vitamini', 'Kilo konuşmalarında dikkatli dil'], testler: [['Dikey sıçrama (CMJ)', 'cm'], ['Otur-uzan', 'cm']] },
+    estetik: { ad: 'Estetik', izle: ['Enerji kullanılabilirliği (REDs riski yüksek grup)', 'Adet düzeni', 'Kemik sağlığı: kalsiyum, D vitamini', 'Vücut ağırlığı konuşmalarında dikkatli dil'], testler: [['Dikey sıçrama (CMJ)', 'cm'], ['Otur-uzan', 'cm']] },
     takim: { ad: 'Takım sporu', izle: ['Maç günü −1 / maç günü KH', 'Haftalık yük dalgalanması', 'Maç sonrası toparlanma'], testler: [['Yo-Yo IR1', 'm'], ['30 m sprint', 'sn'], ['Dikey sıçrama (CMJ)', 'cm']] },
     beceri: { ad: 'Hassasiyet / beceri', izle: ['Uzun yarışma gününde kan şekeri dengesi ve sıvı', 'Kafein zamanlaması ve el titremesi', 'Uyku'], testler: [['Branş puanı', 'puan']],
       kh: { dinlenme: [3, 5], hafif: [3, 5], orta: [3, 5], yuksek: [5, 7], cokYuksek: [5, 7] } }
@@ -71,7 +71,7 @@
       ],
       takviye: [
         ['Kafein', '3–4 mg/kg, 60 dk önce', 'Önce antrenmanda dene; uykuyu bozuyorsa azalt'],
-        ['Kreatin', '0,3 g/kg/gün 3–5 gün, sonra 0,03 g/kg/gün', 'Kilo artışı yapabilir'],
+        ['Kreatin', '0,3 g/kg/gün 3–5 gün, sonra 0,03 g/kg/gün', 'Vücut ağırlığı artışı yapabilir'],
         ['Beta-alanin', '6,4 g/gün, 4 hafta', 'Yavaş salımlı form karıncalanmayı azaltır']
       ],
       testler: [['Dikey sıçrama (CMJ)', 'cm'], ['VO₂maks', 'ml/kg/dk'], ['4 köşe çeviklik (16 tekrar)', 'sn'], ['Yana çeviklik (10 tekrar)', 'sn'], ['Badminton 505', 'sn'], ['Smaç hızı', 'km/sa']],

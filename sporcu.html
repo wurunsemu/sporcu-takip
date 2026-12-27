@@ -52,7 +52,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 <section id="p_sabah" hidden><form class="k" id="f_sabah"><h2>Sabah kontrolü</h2><div id="sorular"></div>
   <div class="soru"><div>İlk idrarının rengi</div><div class="olcek idrar" style="--n:8" id="idrar"></div></div>
   <div class="soru"><div>Ağrın var mı?</div><div class="olcek" style="--n:11" id="agri"></div><div class="uc"><span>Yok</span><span>Dayanılmaz</span></div><label id="agriY" hidden>Nerede?<input id="s_agri" maxlength="80"></label></div>
-  <div class="iz"><label>Sabah kilosu (isteğe bağlı)<input id="s_kilo" inputmode="decimal"></label>
+  <div class="iz"><label>Sabah vücut ağırlığı (kg, isteğe bağlı)<input id="s_kilo" inputmode="decimal"></label>
   <label>Hastalık belirtisi<select id="s_hasta"><option value="hayır">Yok</option><option value="evet">Var</option></select></label>
   <label id="donguK" hidden>Adet döngüsü (isteğe bağlı)<select id="s_dongu"><option value="">Belirtmek istemiyorum</option><option>Adet günü</option><option>Adet dışı</option><option>Gecikme var</option></select></label></div>
   <label style="margin-top:12px">Eklemek istediğin<input id="s_not" maxlength="300"></label><button class="d tam" style="margin-top:14px">Kaydet</button></form></section>
@@ -70,7 +70,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 <section id="p_ant" hidden><div class="k" id="bekleyenK"><h2>Puan bekleyen antrenmanlar</h2><div id="bekleyen"></div></div>
   <form class="k" id="f_ant"><h2>Antrenman ekle</h2><div class="iz"><label>Tür<select id="a_tip"><option>Teknik</option><option>Taktik</option><option>Kuvvet</option><option>Kondisyon</option><option>Maç / müsabaka</option><option>Toparlanma</option><option>Diğer</option></select></label><label>Gün<input id="a_gun" type="date" required></label><label>Başlangıç<input id="a_saat" type="time" required></label><label>Süre (dk)<input id="a_dk" inputmode="numeric" required></label></div>
   <div class="soru" style="margin-top:12px"><div>Ne kadar zordu?</div><div class="olcek" style="--n:11" id="rpe"></div><div class="uc"><span>Dinlenme</span><span>En zoru</span></div></div>
-  <details><summary>Ter testi (isteğe bağlı)</summary><div class="iz"><label>Önce kilo<input id="a_once" inputmode="decimal"></label><label>Sonra kilo<input id="a_sonra" inputmode="decimal"></label><label>İçtiğin (ml)<input id="a_ml" inputmode="numeric"></label></div></details>
+  <details><summary>Ter testi (isteğe bağlı)</summary><div class="iz"><label>Önce vücut ağırlığı (kg)<input id="a_once" inputmode="decimal"></label><label>Sonra vücut ağırlığı (kg)<input id="a_sonra" inputmode="decimal"></label><label>İçtiğin (ml)<input id="a_ml" inputmode="numeric"></label></div></details>
   <button class="d tam" style="margin-top:12px">Kaydet</button></form>
   <div class="k"><h2>Polar bandı</h2><div id="polar"></div><label class="d ik tam sec">Dosyadan yükle (TCX / Polar CSV)<input id="dosya" type="file" accept=".tcx,.csv,.xml"></label></div>
   <div class="k"><h2>Son antrenmanlar</h2><div id="antrenmanlar"></div></div></section>

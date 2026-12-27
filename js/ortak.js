@@ -13,7 +13,7 @@ async function istek(govde) {
   catch (e) { throw new Error('Bağlantı kurulamadı. Girdiğiniz bilgiler ekranda duruyor, tekrar deneyin.'); }
   if (!r.ok) throw new Error('Sunucu yanıt vermedi (' + r.status + ')');
   const j = await r.json().catch(() => { throw new Error('Sunucu yanıtı okunamadı'); });
-  if (!j.ok) { const h = new Error(j.hata || 'İşlem yapılamadı'); h.oturum = j.oturum; throw h; }
+  if (!j.ok) { const h = new Error(String(j.hata || 'İşlem yapılamadı').replace(/\b(Sabah|Once|Sonra)?Kilo\b/g, (_, o) => ({ Sabah: 'Sabah vücut ağırlığı', Once: 'Önceki vücut ağırlığı', Sonra: 'Sonraki vücut ağırlığı' }[o] || 'Vücut ağırlığı'))); h.oturum = j.oturum; throw h; }
   return j;
 }
 let bildirimZ;

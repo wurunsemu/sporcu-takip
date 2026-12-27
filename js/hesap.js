@@ -272,17 +272,17 @@
       if (kotu >= 2) ekle('sari', 'beslenme', `${kotu} antrenman gününde KH düşük`, 'Günün yüküne göre bandın alt sınırının %85 altında', 'Antrenman çevresi KH zamanlamasını planlayın');
     } else if (sonKayit && be.tamGun < 3) ekle('bilgi', 'kayıt', `Haftada ${be.tamGun} tam beslenme günü`, 'Tam gün = en az 3 öğün', 'Beslenme yorumu için en az 3 tam gün gerekir');
 
-    // Kilo: sabah tartıları varsa onlar, yoksa Tanita
+    // Vücut ağırlığı: sabah tartıları varsa onlar, yoksa Tanita
     const kg = ge.map(g => ({ g: gunNo(g.Tarih), v: say(g.SabahKilo) })).filter(x => x.v);
     const kgO = (a, b) => ort(kg.filter(x => x.g > gunNo(tarih) - a && x.g <= gunNo(tarih) - b).map(x => x.v));
     const w1 = kgO(7, 0), w0 = kgO(14, 7);
     if (w1 && w0) {
       const d = (w1 / w0 - 1) * 100;
-      if (d <= -1) ekle(d <= -2 ? 'kirmizi' : 'sari', 'kilo', `Haftalık kilo kaybı %${yuvarla(-d, 1)}`, `${yuvarla(w0, 1)}→${yuvarla(w1, 1)} kg`, 'İstenmeyen kayıpsa enerji ve sıvıyı gözden geçirin');
+      if (d <= -1) ekle(d <= -2 ? 'kirmizi' : 'sari', 'kilo', `Haftalık vücut ağırlığı kaybı %${yuvarla(-d, 1)}`, `${yuvarla(w0, 1)}→${yuvarla(w1, 1)} kg`, 'İstenmeyen kayıpsa enerji ve sıvıyı gözden geçirin');
     }
     // Ter kaybı
     const terli = an.filter(a => a.Tarih > gunEkle(tarih, -7)).map(ter).filter(Boolean).filter(t => t.yuzde >= 2);
-    if (terli.length) ekle('sari', 'sıvı', `Antrenmanda %${Math.max(...terli.map(t => t.yuzde))} kilo kaybı`, `${terli.length} antrenmanda %2 ve üstü`, 'Kişisel sıvı planını güncelleyin');
+    if (terli.length) ekle('sari', 'sıvı', `Antrenmanda %${Math.max(...terli.map(t => t.yuzde))} vücut ağırlığı kaybı`, `${terli.length} antrenmanda %2 ve üstü`, 'Kişisel sıvı planını güncelleyin');
     // Yağ yüzdesi yalnız yetişkinde ve bant varsa
     const bant = rehber.yagYuzde && rehber.yagYuzde[s.Cinsiyet], yag = say(sonV && sonV.YagYuzde);
     if (bant && yag && y !== null && y >= 18 && yag < bant[0]) ekle('sari', 'kilo', `Yağ oranı %${yag}`, `Rehber bandının (${bant.join('–')}) altında; BIA hatası olabilir`, 'Enerji kullanılabilirliği ve adet düzeniyle birlikte bakın');
