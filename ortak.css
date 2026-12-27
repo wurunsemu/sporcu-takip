@@ -1,0 +1,25 @@
+*{box-sizing:border-box;margin:0}
+/* Renkler logodan: petrol #1E4D57, turuncu #E07B43. Rapor (#rapor) koyu temada da açık renklidir. */
+:root,#rapor{color-scheme:light;--z0:#f4f7f7;--z1:#fff;--z2:#e8eff0;--cz:#c6d4d6;--y1:#15323a;--y2:#4b666d;--ana:#1e4d57;--anay:#fff;--vurgu:#e07b43;--mavi:#2a7fb8;--iyi:#0a7d1c;--iyiy:#fff;--kritik:#b3261e;--iz:#15323a14}
+:root{--r:12px}
+:root[data-tema=koyu]{color-scheme:dark;--z0:#0d1b1f;--z1:#142a30;--z2:#1e3b43;--cz:#38575f;--y1:#eff6f7;--y2:#adc3c8;--ana:#e07b43;--anay:#1c0b02;--vurgu:#e07b43;--mavi:#2f9fb8;--iyi:#35c94c;--iyiy:#04140d;--kritik:#f08a8a;--iz:#ffffff14}
+.logo{display:block;flex:none;width:44px;height:44px;background:url(logo/logo.svg) center/contain no-repeat}.logo.yazili{width:190px;height:223px;margin:0 auto;background-image:url(logo/logo-yazili.svg)}
+[data-tema=koyu] .logo{background-image:url(logo/logo-koyu.svg)}[data-tema=koyu] .logo.yazili{background-image:url(logo/logo-yazili-koyu.svg)}
+.tema{width:40px;padding:0!important;font-size:1rem!important}
+body{background:var(--z0);color:var(--y1);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+h1{font-size:1.35rem;line-height:1.25;text-wrap:balance}h2{font-size:1.02rem;margin-bottom:10px}h3{font-size:.92rem;margin:14px 0 6px}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;background:var(--z0);border:1px solid var(--cz);border-radius:9px;padding:10px 11px;min-height:44px}
+textarea{resize:vertical}label{display:block;font-size:.85rem;color:var(--y2)}label>input,label>select,label>textarea{margin-top:4px;color:var(--y1);font-size:1rem}
+:focus-visible{outline:3px solid var(--mavi);outline-offset:2px}
+.d{background:var(--ana);color:var(--anay);border:0;border-radius:10px;padding:10px 16px;min-height:44px;font-weight:700;cursor:pointer}
+.d.ik{background:var(--z2);color:var(--y1);border:1px solid var(--cz);font-weight:600}.d.teh{background:none;color:var(--kritik);border:1px solid var(--kritik)}
+.d:disabled{opacity:.55;cursor:progress}.d.tam{width:100%}.d.kc{min-height:36px;padding:5px 11px;font-size:.86rem}
+.k{background:var(--z1);border:1px solid var(--cz);border-radius:var(--r);padding:16px;min-width:0}
+.iz{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--m,150px)),1fr))}
+.s{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ara{justify-content:space-between}.sol{color:var(--y2);font-size:.87rem}
+.bildirim{position:fixed;left:50%;bottom:88px;translate:-50% 20px;background:var(--z2);border:1px solid var(--ana);border-radius:10px;padding:11px 18px;opacity:0;pointer-events:none;transition:.2s;z-index:50;width:max-content;max-width:calc(100vw - 32px)}
+.bildirim.ac{opacity:1;translate:-50% 0}.bildirim.hata{border-color:var(--kritik)}
+.giris{max-width:380px;margin:5vh auto;padding:20px;display:grid;gap:14px}
+[hidden]{display:none!important}.bos{color:var(--y2);padding:14px 0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

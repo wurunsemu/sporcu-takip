@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1e4d57">
+<meta name="referrer" content="no-referrer">
+<title>Sporcu Takip</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="logo/simge-192.png"><link rel="apple-touch-icon" href="logo/simge-192.png"><link rel="stylesheet" href="ortak.css"><script src="js/tema.js"></script>
+<style>
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+header{padding:calc(14px + env(safe-area-inset-top)) 16px 10px;display:flex;justify-content:space-between;align-items:center;max-width:620px;margin:auto}
+main{max-width:620px;margin:auto;padding:0 16px;display:grid;gap:14px}
+nav{position:fixed;inset:auto 0 0;background:var(--z1);border-top:1px solid var(--cz);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:20}
+nav button{flex:1;max-width:124px;background:none;border:0;border-top:3px solid transparent;padding:10px 2px;min-height:60px;font-size:.79rem;color:var(--y2);cursor:pointer}
+nav button span{display:block;font-size:1.25rem;line-height:1.2}nav button[aria-current]{color:var(--y1);border-color:var(--ana);font-weight:700}
+section{display:grid;gap:14px;min-width:0}
+.gorev{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--cz);padding:12px 0;min-height:52px;cursor:pointer}
+.gorev:first-of-type{border-top:0}.gorev b{flex:1;font-weight:600}.gorev i{font-style:normal;color:var(--y2);font-size:.85rem}
+.isaret{width:26px;height:26px;border-radius:50%;border:2px solid var(--cz);display:grid;place-items:center;font-size:.85rem;flex:none}.tamam .isaret{background:var(--iyi);border-color:var(--iyi);color:var(--iyiy)}
+.olcek{display:grid;grid-template-columns:repeat(var(--n,7),1fr);gap:5px;margin:6px 0 2px}
+.olcek button{min-height:44px;border-radius:9px;border:1px solid var(--cz);background:var(--z2);cursor:pointer;padding:0;font-weight:600}
+.olcek button[aria-pressed=true]{background:var(--ana);color:var(--anay);border-color:var(--ana)}
+.idrar button{color:#241a00;border-width:3px;border-color:transparent}.idrar button[aria-pressed=true]{outline:3px solid var(--y1);outline-offset:1px;color:#241a00}
+.uc{display:flex;justify-content:space-between;font-size:.77rem;color:var(--y2)}
+.soru{margin-bottom:14px}.soru>div:first-child{font-weight:600}
+.cub{height:9px;border-radius:5px;background:var(--z2);overflow:hidden;margin-top:4px}.cub i{display:block;height:100%;background:var(--mavi);border-radius:5px}
+.sat{display:flex;gap:10px;align-items:center;border-top:1px solid var(--cz);padding:10px 0}.sat>div{flex:1;min-width:0}.sat b{display:block}
+.bes{display:grid;grid-template-columns:auto 1fr auto;gap:6px 8px;align-items:center;border-top:1px solid var(--cz);padding:10px 0}.bes>div:first-child{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;align-items:center}.adet{display:flex;align-items:center;gap:4px}.adet button{width:44px;padding:0;font-size:1.2rem}.adet output{min-width:34px;text-align:center;font-weight:700}.gr{display:flex;align-items:center;gap:5px;font-size:.86rem;color:var(--y2)}.gr input{width:72px}
+.cip{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}.cip button{min-height:44px;font-weight:500;text-align:left}.onceki{display:block;width:100%;text-align:left;margin-top:8px;font-weight:400!important}.onceki span{display:block;font-size:.84rem;color:var(--y2)}
+#b_sonuc{max-height:320px;overflow-y:auto}#b_sonuc button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--cz);padding:9px 4px;min-height:48px;cursor:pointer}#b_sonuc button:hover{background:var(--z2)}#b_sonuc b{display:block;font-weight:600}#b_sonuc span{font-size:.84rem;color:var(--y2)}.bes select{min-height:38px;padding:5px 8px;font-size:.86rem;margin-top:4px}
+.menu{white-space:pre-wrap}.not{border-left:4px solid var(--vurgu);margin-bottom:12px}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.sec{margin-top:12px;text-align:center;color:var(--y1);font-size:1rem}
+.sec:focus-within{outline:3px solid var(--mavi);outline-offset:2px}
+.sec input{position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0}
+</style>
+</head>
+<body>
+<form id="giris" class="giris" hidden>
+  <div class="logo yazili" role="img" aria-label="Yunus Aksu, Performans Diyetisyeni"></div><h1>Sporcu Takip</h1><p class="sol">Diyetisyeninin verdiği kod ve PIN ile gir.</p>
+  <label>Sporcu kodu<input id="g_kod" maxlength="6" autocapitalize="characters" autocomplete="username" required></label>
+  <label>PIN<input id="g_pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" required></label>
+  <button class="d tam">Giriş yap</button>
+</form>
+<div id="uyg" hidden>
+<header><div class="s" style="flex-wrap:nowrap;min-width:0"><div class="logo" aria-hidden="true"></div><div><h1 id="ad"></h1><div class="sol" id="alt"></div></div></div><div class="s" style="flex-wrap:nowrap"><button class="d ik kc tema"></button><button class="d ik kc" onclick="cikis()">Çıkış</button></div></header>
+<main>
+<section id="p_bugun"><div id="notlar"></div><div class="k"><h2>Bugün</h2><div id="gorevler"></div></div><div class="k"><h2>Beslenme hedefin</h2><div id="hedef"></div></div>
+  <div class="k"><h2 id="suYazi"></h2><div class="s"><button class="d ik" onclick="suEkle(this,200)">+200 ml</button><button class="d ik" onclick="suEkle(this,500)">+500 ml</button><button class="d ik" onclick="suEkle(this,-200)">−200 ml</button></div></div></section>
+
+<section id="p_sabah" hidden><form class="k" id="f_sabah"><h2>Sabah kontrolü</h2><div id="sorular"></div>
+  <div class="soru"><div>İlk idrarının rengi</div><div class="olcek idrar" style="--n:8" id="idrar"></div></div>
+  <div class="soru"><div>Ağrın var mı?</div><div class="olcek" style="--n:11" id="agri"></div><div class="uc"><span>Yok</span><span>Dayanılmaz</span></div><label id="agriY" hidden>Nerede?<input id="s_agri" maxlength="80"></label></div>
+  <div class="iz"><label>Sabah kilosu (isteğe bağlı)<input id="s_kilo" inputmode="decimal"></label>
+  <label>Hastalık belirtisi<select id="s_hasta"><option value="hayır">Yok</option><option value="evet">Var</option></select></label>
+  <label id="donguK" hidden>Adet döngüsü (isteğe bağlı)<select id="s_dongu"><option value="">Belirtmek istemiyorum</option><option>Adet günü</option><option>Adet dışı</option><option>Gecikme var</option></select></label></div>
+  <label style="margin-top:12px">Eklemek istediğin<input id="s_not" maxlength="300"></label><button class="d tam" style="margin-top:14px">Kaydet</button></form></section>
+
+<section id="p_yemek" hidden><div class="k"><h2>Öğün ekle</h2>
+  <div class="iz" style="--m:130px"><label>Öğün<select id="o_tip"><option>Kahvaltı</option><option>Ara öğün</option><option>Öğle</option><option>Antrenman öncesi</option><option>Antrenman sonrası</option><option>Akşam</option><option>Gece</option></select></label><label>Gün<input id="o_gun" type="date"></label><label>Saat<input id="o_saat" type="time"></label></div>
+  <label class="d ik tam sec" id="fotoL">📷 Fotoğraftan tanı<input id="foto" type="file" accept="image/*"></label>
+  <div id="kolay"></div>
+  <label style="margin-top:12px">Besin ara<input id="b_ara" type="search" placeholder="Örn. mercimek çorbası" autocomplete="off"></label><div id="b_sonuc" aria-live="polite"></div>
+  <details><summary>Listede yok, elle yaz</summary><div class="iz" style="--m:90px"><label style="grid-column:1/-1">Adı<input id="e_ad" maxlength="80"></label><label>Gram<input id="e_g" inputmode="decimal"></label><label>kcal<input id="e_kcal" inputmode="decimal"></label><label>Protein<input id="e_p" inputmode="decimal"></label><label>KH<input id="e_kh" inputmode="decimal"></label><label>Yağ<input id="e_y" inputmode="decimal"></label></div><button class="d ik" style="margin-top:10px" onclick="elleEkle()">Listeye ekle</button></details>
+  <div id="secili"></div><label style="margin-top:10px">Not<input id="o_not" maxlength="300"></label>
+  <button class="d tam" style="margin-top:12px" id="o_kaydet">Öğünü kaydet</button><p class="sol" style="margin-top:8px">− / + porsiyonu değiştirir; tartıyorsan gramı yaz.</p></div>
+  <div class="k"><h2>Son öğünler</h2><div id="ogunler"></div></div></section>
+
+<section id="p_ant" hidden><div class="k" id="bekleyenK"><h2>Puan bekleyen antrenmanlar</h2><div id="bekleyen"></div></div>
+  <form class="k" id="f_ant"><h2>Antrenman ekle</h2><div class="iz"><label>Tür<select id="a_tip"><option>Teknik</option><option>Taktik</option><option>Kuvvet</option><option>Kondisyon</option><option>Maç / müsabaka</option><option>Toparlanma</option><option>Diğer</option></select></label><label>Gün<input id="a_gun" type="date" required></label><label>Başlangıç<input id="a_saat" type="time" required></label><label>Süre (dk)<input id="a_dk" inputmode="numeric" required></label></div>
+  <div class="soru" style="margin-top:12px"><div>Ne kadar zordu?</div><div class="olcek" style="--n:11" id="rpe"></div><div class="uc"><span>Dinlenme</span><span>En zoru</span></div></div>
+  <details><summary>Ter testi (isteğe bağlı)</summary><div class="iz"><label>Önce kilo<input id="a_once" inputmode="decimal"></label><label>Sonra kilo<input id="a_sonra" inputmode="decimal"></label><label>İçtiğin (ml)<input id="a_ml" inputmode="numeric"></label></div></details>
+  <button class="d tam" style="margin-top:12px">Kaydet</button></form>
+  <div class="k"><h2>Polar bandı</h2><div id="polar"></div><label class="d ik tam sec">Dosyadan yükle (TCX / Polar CSV)<input id="dosya" type="file" accept=".tcx,.csv,.xml"></label></div>
+  <div class="k"><h2>Son antrenmanlar</h2><div id="antrenmanlar"></div></div></section>
+
+<section id="p_saat" hidden><form class="k" id="f_saat"><h2>Huawei saat verisi</h2><p class="sol" id="saatAcik"></p>
+  <label class="d ik tam sec" id="ekranL" style="margin-bottom:12px">🖼️ Ekran görüntülerini seç<input id="ekran" type="file" accept="image/*" multiple></label>
+  <div class="iz" id="saatAlan" style="margin-top:12px"></div><button class="d tam" id="saatKaydet" style="margin-top:14px">Kaydet</button></form></section>
+
+<section id="p_plan" hidden><div class="k"><h2>Beslenme planın</h2><div class="menu" id="menu"></div></div><div class="k"><h2>Maç günü</h2><div id="mac"></div></div></section>
+</main>
+<nav id="nav" aria-label="Bölümler"></nav></div>
+<div id="bildirim" class="bildirim" role="status" aria-live="polite"></div>
+<script src="js/ayar.js"></script><script src="js/hesap.js"></script><script src="js/rehber.js"></script><script src="js/aktar.js"></script><script src="js/ortak.js"></script><script src="js/besinler.js"></script>
+<script>
+'use strict';
+const H = Hesap, OT = 'st_oturum';
+let ot = null, V = null;
+const sec = { besin: [] };
+const bugun = () => H.bugun(), simdiSaat = () => new Date().toTimeString().slice(0, 5);
+const cagri = (islem, x) => istek(Object.assign({ islem, sporcuId: ot.sporcuId, jeton: ot.jeton }, x));
+const kayit = (tablo, k) => cagri('kaydet', { tablo, kayit: k });
+const gunluk = () => V.Gunluk.find(g => g.Tarih === bugun()) || {};
+const N = id => $(id).value.trim();
+
+// ── Oturum ──
+function cikis() { localStorage.removeItem(OT); ot = V = null; $('uyg').hidden = true; $('giris').hidden = false; }
+$('giris').onsubmit = e => { e.preventDefault(); calis(e.submitter, async () => {
+  const r = await istek({ islem: 'sporcuGiris', kod: N('g_kod'), pin: N('g_pin') });
+  ot = { sporcuId: r.sporcuId, jeton: r.jeton }; localStorage.setItem(OT, JSON.stringify(ot)); $('g_pin').value = ''; await yenile(); ac('bugun');
+}); };
+async function yenile() { V = await cagri('sporcuVeri'); $('giris').hidden = true; $('uyg').hidden = false; ciz(); }
+
+// ── Gezinme ──
+const SAYFA = [['bugun', '🏠', 'Bugün'], ['yemek', '🍽️', 'Beslenme'], ['ant', '💪', 'Antrenman'], ['saat', '⌚', 'Saat'], ['plan', '📋', 'Plan']];
+$('nav').innerHTML = SAYFA.map(([k, i, a]) => `<button data-s="${k}" onclick="ac('${k}')"><span aria-hidden="true">${i}</span>${a}</button>`).join('');
+function ac(s) {
+  document.querySelectorAll('main>section').forEach(x => { x.hidden = x.id !== 'p_' + s; });
+  document.querySelectorAll('nav button').forEach(b => b.dataset.s === (s === 'sabah' ? 'bugun' : s) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  if (s === 'sabah') sabahDoldur();
+  if (s === 'saat') saatDoldur();
+  if (s === 'yemek' && !sec.besin.length) { $('o_gun').value = bugun(); $('o_saat').value = simdiSaat(); $('o_tip').value = saatOgunu(); }
+  if (s === 'yemek') { kolayCiz(); hizliYukle(); }
+  if (s === 'ant' && !$('a_gun').value) $('a_gun').value = bugun();
+  scrollTo(0, 0);
+}
+
+// ── Ölçek düğmeleri ──
+function olcek(id, degerler, ad, secince, stil) {
+  $(id).innerHTML = degerler.map(v => `<button type="button" aria-pressed="false" aria-label="${esc(ad)} ${v}" data-v="${v}" ${stil ? `style="${stil(v)}"` : ''}>${v}</button>`).join('');
+  $(id).onclick = e => { const b = e.target.closest('button'); if (b) { isaretle(id, b.dataset.v); if (secince) secince(sec[id]); } };
+  sec[id] = null;
+}
+function isaretle(id, v) { sec[id] = v === '' || v === undefined ? null : Number(v); $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', sec[id] !== null && Number(b.dataset.v) === sec[id])); }
+const SORU = [['Uyku', 'Uykun nasıldı?', 'Çok iyi', 'Çok kötü'], ['Yorgunluk', 'Yorgunluğun', 'Hiç yok', 'Çok fazla'], ['Stres', 'Stresin', 'Hiç yok', 'Çok fazla'], ['KasAgrisi', 'Kas ağrın', 'Hiç yok', 'Çok fazla']];
+$('sorular').innerHTML = SORU.map(([k, s, a, b]) => `<div class="soru"><div>${s}</div><div class="olcek" id="q_${k}"></div><div class="uc"><span>${a}</span><span>${b}</span></div></div>`).join('');
+SORU.forEach(([k, s]) => olcek('q_' + k, [1, 2, 3, 4, 5, 6, 7], s));
+const IDRAR = ['#fffbe0', '#fff5b0', '#ffeb7a', '#ffdd4a', '#f5c21e', '#dd9f0c', '#c98a1a', '#b57f3a'];
+olcek('idrar', [1, 2, 3, 4, 5, 6, 7, 8], 'İdrar rengi', null, v => `background:${IDRAR[v - 1]}`);
+const ON = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+olcek('agri', ON, 'Ağrı', v => { $('agriY').hidden = !v; });
+olcek('rpe', ON, 'Zorluk');
+
+// ── Çizim ──
+const yeniden = (a, b) => a.Tarih + a.Saat < b.Tarih + b.Saat ? 1 : -1;
+function ciz() {
+  const s = V.sporcu, t = bugun(), g = gunluk(), bes = H.gunBeslenme(V.Ogunler, t), an = V.Antrenman.filter(a => a.Tarih === t), rehber = Rehber.getir(s.Brans);
+  $('ad').textContent = 'Merhaba, ' + s.Ad.split(' ')[0]; $('alt').textContent = [s.Brans, s.Disiplin].filter(Boolean).join(' · ');
+  $('donguK').hidden = s.Cinsiyet !== 'K';
+  const puansiz = V.Antrenman.filter(a => a.RPE === '' && H.gunNo(t) - H.gunNo(a.Tarih) <= 3);
+  const m = V.Musabaka.sort((a, b) => a.Tarih < b.Tarih ? -1 : 1)[0], kalan = m ? H.gunNo(m.Tarih) - H.gunNo(t) : null;
+  $('notlar').innerHTML = V.Notlar.filter(n => !n.Okundu).map(n => `<div class="k not"><h2>Diyetisyeninden</h2><p>${esc(n.Metin)}</p><button class="d ik kc" style="margin-top:10px" onclick="okundu(this,'${esc(n.ID)}')">Okudum</button></div>`).join('')
+    + (m && kalan <= 14 ? `<p>🏆 <b>${esc(m.Ad)}</b> · ${kalan ? kalan + ' gün kaldı' : 'bugün'}</p>` : '');
+  const gorev = (tamam, ad, alt, sayfa) => `<button class="gorev ${tamam ? 'tamam' : ''}" onclick="ac('${sayfa}')"><span class="isaret" aria-hidden="true">${tamam ? '✓' : ''}</span><b>${ad}</b><i>${alt}</i></button>`;
+  $('gorevler').innerHTML = gorev(g.Hooper, 'Sabah kontrolü', g.Hooper ? 'Tamam' : '1 dakika', 'sabah') + gorev(g.UykuDk, 'Saat verisi', g.UykuDk ? 'Tamam' : 'Uyku, nabız', 'saat')
+    + gorev(bes.n >= 3, 'Öğünler', bes.n + ' öğün', 'yemek') + gorev(an.length && !puansiz.length, 'Antrenman', puansiz.length ? puansiz.length + ' puan bekliyor' : an.length ? an.length + ' kayıt' : 'Antrenmandan sonra', 'ant');
+  const h = H.gunHedefi(s, rehber, H.say(s.Kilo), an);
+  const cubuk = (ad, v, hd, b) => `<div style="margin-bottom:11px"><div class="s ara"><span>${ad}</span><span>${sayi(v)}${hd ? ' / ' + (hd[0] === hd[1] ? sayi(hd[0]) : sayi(hd[0]) + '–' + sayi(hd[1])) : ''} ${b}</span></div>${hd ? `<div class="cub"><i style="width:${Math.min(100, v / hd[0] * 100)}%"></i></div>` : ''}</div>`;
+  $('hedef').innerHTML = cubuk('Enerji', bes.kcal, h.kcal ? [h.kcal, h.kcal] : null, 'kcal') + cubuk('Karbonhidrat', bes.kh, h.kh, 'g') + cubuk('Protein', bes.protein, h.protein, 'g')
+    + (H.say(s.HedefKH) ? '' : `<p class="sol">Karbonhidrat hedefin bugünkü antrenmanına göre değişir${h.dk ? ' (' + h.dk + ' dk girildi)' : ''}.</p>`);
+  $('suYazi').textContent = `Su: ${sayi(g.Su_ml || 0)}${s.HedefSu ? ' / ' + sayi(s.HedefSu) : ''} ml`;
+  $('ogunler').innerHTML = V.Ogunler.slice().sort(yeniden).slice(0, 12).map(o => `<div class="sat"><div><b>${esc(o.OgunTipi)}</b><span class="sol">${gunAy(o.Tarih)} ${esc(o.Saat)} · ${sayi(o.Kcal)} kcal · P ${sayi(o.Protein)} · KH ${sayi(o.KH)}<br>${esc((o.Besinler || []).map(b => b.ad).join(', '))}</span></div><button class="d ik kc" aria-label="${esc(o.OgunTipi)} öğününü sil" onclick="ogunSil(this,'${esc(o.ID)}')">Sil</button></div>`).join('') || '<p class="bos">Henüz öğün girmedin.</p>';
+  $('bekleyenK').hidden = !puansiz.length;
+  $('bekleyen').innerHTML = puansiz.map(a => `<div class="soru"><div>${gunAy(a.Tarih)} ${esc(a.Saat)} · ${esc(a.Tip)} · ${sayi(a.SureDk)} dk</div><div class="olcek" style="--n:11">${ON.map(v => `<button aria-label="Zorluk ${v}" onclick="puanla(this,'${esc(a.ID)}',${v})">${v}</button>`).join('')}</div><div class="uc"><span>Dinlenme</span><span>En zoru</span></div></div>`).join('');
+  $('antrenmanlar').innerHTML = V.Antrenman.slice().sort(yeniden).slice(0, 8).map(a => `<div class="sat"><div><b>${esc(a.Tip || 'Antrenman')}</b><span class="sol">${gunAy(a.Tarih)} ${esc(a.Saat)} · ${sayi(a.SureDk)} dk${a.OrtNabiz ? ' · ort. ' + sayi(a.OrtNabiz) + ' / maks. ' + sayi(a.MaksNabiz) : ''}</span></div><span>${a.RPE === '' ? 'Puansız' : 'Zorluk ' + a.RPE}</span></div>`).join('') || '<p class="bos">Henüz antrenman yok.</p>';
+  $('polar').innerHTML = s.PolarBagli ? '<p>✅ Bağlı. Antrenmanı Polar Flow ile eşitlemen yeterli, buraya kendiliğinden gelir.</p>' : V.polarHazir ? '<p class="sol">Bir kez bağla; Polar Flow\'a eşitlenen antrenmanlar buraya kendiliğinden gelir.</p><button class="d tam" style="margin-top:10px" onclick="polarBagla(this)">Polar\'ı bağla</button>' : '<p class="sol">Polar Flow\'dan indirdiğin antrenman dosyasını yükleyebilirsin.</p>';
+  $('fotoL').hidden = $('ekranL').hidden = !V.fotoHazir;
+  $('saatAcik').textContent = V.fotoHazir ? 'Huawei Health\'te uyku, nabız veya HRV ekranının görüntüsünü al, buradan seç. Okunan değerleri kontrol edip kaydet.' : 'Huawei Health uygulamasındaki değerleri buraya yaz. Göremediğini boş bırak.';
+  $('menu').textContent = s.MenuPlani || 'Diyetisyenin henüz plan eklemedi.';
+  const y = H.yas(s.DogumTarihi, t), kucuk = y === null || y < 18;       // yaş bilinmiyorsa kafein satırı gösterilmez
+  $('mac').innerHTML = rehber.macGunu.filter(r => !(kucuk && /kafein/i.test(r[1]))).map(([a, b]) => `<div class="sat"><div><b>${esc(a)}</b><span class="sol">${esc(b)}</span></div></div>`).join('');
+}
+
+// ── Kayıtlar ──
+function sabahDoldur() {
+  const g = gunluk();
+  SORU.forEach(([k]) => isaretle('q_' + k, g[k])); isaretle('idrar', g.IdrarRengi); isaretle('agri', g.AgriSiddet === undefined || g.AgriSiddet === '' ? 0 : g.AgriSiddet);
+  $('agriY').hidden = !sec.agri; $('s_agri').value = g.AgriBolge || ''; $('s_kilo').value = g.SabahKilo || ''; $('s_hasta').value = g.Hastalik || 'hayır'; $('s_dongu').value = g.DonguDurum || ''; $('s_not').value = g.Not || '';
+}
+$('f_sabah').onsubmit = e => { e.preventDefault(); calis(e.submitter, async () => {
+  if (SORU.some(([k]) => sec['q_' + k] === null)) throw new Error('Dört soruyu da işaretle');
+  const k = { Tarih: bugun(), IdrarRengi: sec.idrar, AgriSiddet: sec.agri, AgriBolge: sec.agri ? N('s_agri') : '', SabahKilo: N('s_kilo'), Hastalik: N('s_hasta'), DonguDurum: N('s_dongu'), Not: N('s_not') };
+  SORU.forEach(([a]) => { k[a] = sec['q_' + a]; });
+  await kayit('Gunluk', k); await yenile(); ac('bugun'); bildir('Sabah kontrolü kaydedildi');
+}); };
+const suEkle = (d, ml) => calis(d, async () => { await kayit('Gunluk', { Tarih: bugun(), Su_ml: Math.max(0, (H.say(gunluk().Su_ml) || 0) + ml) }); await yenile(); });
+const okundu = (d, id) => calis(d, async () => { await cagri('notOkundu', { id }); await yenile(); });
+const puanla = (d, id, v) => calis(d, async () => { await kayit('Antrenman', { ID: id, RPE: v }); await yenile(); bildir('Zorluk ' + v + ' kaydedildi'); });
+const ogunSil = (d, id) => { if (confirm('Bu öğün silinsin mi?')) calis(d, async () => { await cagri('ogunSil', { id }); await yenile(); }); };
+
+// ── Öğün ──
+// BeBiS araması sunucuda yapılır (liste herkese açık sayfada durmaz); yanıt gelene kadar ve kurulu değilse kısa liste görünür
+const duz = m => m.toLocaleLowerCase('tr').replace(/[ığüşöçâîû]/g, c => 'igusocaiu'['ığüşöçâîû'.indexOf(c)]);
+let araZ, araNo = 0, bulunan = [];
+function sonucCiz(l, durum) {
+  bulunan = l;
+  $('b_sonuc').innerHTML = l.map((b, i) => `<button type="button" onclick="secEkle(${i})"><b>${esc(b.ad)}</b><span>${sayi(b.kcal)} kcal · P ${sayi(b.p, 1)} · KH ${sayi(b.kh, 1)} · Y ${sayi(b.y, 1)} / 100 g${b.kisa && !b.tam ? ' · yaklaşık' : ''}</span></button>`).join('') + (durum ? `<p class="sol" style="padding:8px 0">${durum}</p>` : '');
+}
+const kisaListe = q => { const k = duz(q).split(/\s+/); return BESINLER.filter(b => k.every(x => duz(b.ad).includes(x))).slice(0, 5).map(b => ({ ad: b.ad, kod: b.kod, kcal: b.kcal, p: b.p, kh: b.kh, y: b.y, olcu: [[b.olcu.split(' · ')[0], b.g]].concat(b.ekOlcu || []), kisa: true, tam: b.tam })); };
+$('b_ara').oninput = () => {
+  clearTimeout(araZ); const no = ++araNo, q = $('b_ara').value.trim();
+  if (q.length < 2) return sonucCiz([]);
+  const kisa = kisaListe(q), YOK = 'Bulunamadı. Aşağıdan elle yazabilirsin.';
+  if (!V.besinHazir) return sonucCiz(kisa, kisa.length ? '' : YOK);
+  sonucCiz(kisa, 'Aranıyor…');
+  araZ = setTimeout(async () => {
+    try {
+      const l = (await cagri('besinAra', { q })).besinler;
+      if (no !== araNo) return;                      // bu arada yeni harf yazıldı
+      const hepsi = kisa.concat(l.filter(x => !kisa.some(y => y.kod === x.kod))); sonucCiz(hepsi, hepsi.length ? '' : YOK);
+    } catch (e) { if (no === araNo) sonucCiz(kisa, esc(e.message)); if (e.oturum) cikis(); }
+  }, 450);
+};
+function secEkle(i) {
+  const b = bulunan[i], o = b.olcu || [], g = o.length ? o[0][1] : 100, k = g / 100;
+  araNo++; clearTimeout(araZ); $('b_ara').value = ''; sonucCiz([]);
+  besinEkle({ ad: b.ad, kod: b.kod, g, kcal: b.kcal * k, p: b.p * k, kh: b.kh * k, y: b.y * k, olcu: o });
+}
+function besinEkle(b) { sec.besin.push({ ad: b.ad, kod: b.kod, g: b.g, birim: b.birim || b.g, olcu: b.olcu || [], b0: { g: b.g, kcal: b.kcal, p: b.p, kh: b.kh, y: b.y } }); besinCiz(); }
+const olcekli = b => { const k = b.g / b.b0.g, r = v => Math.round(v * k * 10) / 10; return { ad: b.ad, kod: b.kod, g: b.g, kcal: r(b.b0.kcal), p: r(b.b0.p), kh: r(b.b0.kh), y: r(b.b0.y) }; };
+const toplam = () => sec.besin.map(olcekli).reduce((t, b) => ({ kcal: t.kcal + b.kcal, p: t.p + b.p, kh: t.kh + b.kh, y: t.y + b.y }), { kcal: 0, p: 0, kh: 0, y: 0 });
+function ozetYaz() { const t = toplam(); $('ozet').textContent = `Toplam ${sayi(t.kcal)} kcal · P ${sayi(t.p)} g · KH ${sayi(t.kh)} g · Yağ ${sayi(t.y)} g`; }
+const adetYaz = b => sayi(b.g / b.birim, 1) + '×';
+function besinCiz() {
+  $('secili').innerHTML = sec.besin.length ? sec.besin.map((b, i) => `<div class="bes"><div><b>${esc(b.ad)}</b><button class="d ik kc" aria-label="${esc(b.ad)} çıkar" onclick="cikar(${i})">✕</button></div>
+    <div class="adet"><button type="button" class="d ik" aria-label="${esc(b.ad)} azalt" onclick="adet(${i},-1)">−</button><output id="ad_${i}">${adetYaz(b)}</output><button type="button" class="d ik" aria-label="${esc(b.ad)} artır" onclick="adet(${i},1)">+</button></div>
+    ${b.olcu.length ? `<select aria-label="${esc(b.ad)} ölçüsü" onchange="olcuSec(${i},Number(this.value))">${b.olcu.some(o => o[1] === b.birim) ? '' : `<option value="${b.birim}">${sayi(b.birim)} g</option>`}${b.olcu.map(([a, g]) => `<option value="${g}" ${g === b.birim ? 'selected' : ''}>${esc(a)} · ${sayi(g)} g</option>`).join('')}</select>` : `<span class="sol">${sayi(b.birim)} g</span>`}
+    <label class="gr"><input id="gr_${i}" inputmode="decimal" aria-label="${esc(b.ad)} gram" value="${b.g}" oninput="gramDegis(${i},this.value)">g</label></div>`).join('') + '<p id="ozet" style="padding-top:10px;font-weight:600"></p>' : '<p class="bos">Henüz besin eklemedin.</p>';
+  if (sec.besin.length) ozetYaz();
+}
+function olcuSec(i, g) { const b = sec.besin[i], n = b.g / b.birim; b.birim = g; b.g = Math.round(g * n * 10) / 10; besinCiz(); }
+// 1 porsiyonun altında yarımşar, üstünde birer artar
+function adet(i, yon) {
+  const b = sec.besin[i], n = b.g / b.birim, y = yon > 0 ? (n < 1 ? n + .5 : n + 1) : (n > 1 ? Math.max(1, n - 1) : n - .5);
+  if (y < .25) return;
+  b.g = Math.round(y * b.birim * 10) / 10; $('gr_' + i).value = b.g; $('ad_' + i).textContent = adetYaz(b); ozetYaz();
+}
+function cikar(i) { sec.besin.splice(i, 1); besinCiz(); }
+function gramDegis(i, v) { const g = H.say(v); if (g > 0) { sec.besin[i].g = g; $('ad_' + i).textContent = adetYaz(sec.besin[i]); ozetYaz(); } }
+
+// ── Kolay giriş: sık yenenler ve önceki öğünler ──
+const saatOgunu = () => { const s = new Date().getHours() + new Date().getMinutes() / 60; return s < 4 ? 'Gece' : s < 10.5 ? 'Kahvaltı' : s < 12 ? 'Ara öğün' : s < 15 ? 'Öğle' : s < 18 ? 'Ara öğün' : s < 22 ? 'Akşam' : 'Gece'; };
+let sikL = [], oncekiL = [], hizliAlindi = false;
+// Hazır listenin yaklaşık değerleri, oturum açılınca özel tablodaki BeBiS değerleriyle değişir
+async function hizliYukle() {
+  if (hizliAlindi || !V.besinHazir) return;
+  hizliAlindi = true;
+  try {
+    const r = (await cagri('hizliBesin', { kodlar: BESINLER.map(b => b.kod).filter(Boolean) })).besinler;
+    BESINLER.forEach(b => { const x = r[b.kod]; if (x) Object.assign(b, { kcal: x.kcal, p: x.p, kh: x.kh, y: x.y, ekOlcu: x.olcu.filter(o => o[1] !== b.g), tam: true }); });
+  } catch (e) { hizliAlindi = false; }                 // bağlantı yoksa yaklaşık değerlerle devam eder
+}
+function kolayCiz() {
+  const tip = $('o_tip').value, m = {}, son = V.Ogunler.slice().sort(yeniden);
+  son.forEach(o => (o.Besinler || []).forEach(b => { if (!(b.g > 0)) return; const x = m[b.ad] = m[b.ad] || { b, p: 0 }; x.p += o.OgunTipi === tip ? 3 : 1; }));
+  sikL = Object.values(m).sort((a, b) => b.p - a.p).slice(0, 8).map(x => x.b);
+  const gor = new Set();
+  oncekiL = son.filter(o => { const k = (o.Besinler || []).map(b => b.ad + b.g).sort().join('|'); if (o.OgunTipi !== tip || !k || gor.has(k)) return false; gor.add(k); return true; }).slice(0, 3);
+  const gunAdi = t => t === bugun() ? 'Bugün' : t === H.gunEkle(bugun(), -1) ? 'Dün' : gunAy(t);
+  $('kolay').innerHTML = (oncekiL.length ? '<h3>Aynısını yedim</h3>' + oncekiL.map((o, i) => `<button type="button" class="d ik onceki" onclick="tekrarla(${i})"><b>${gunAdi(o.Tarih)} · ${sayi(o.Kcal)} kcal</b><span>${esc(o.Besinler.map(b => b.ad).join(', '))}</span></button>`).join('') : '')
+    + (sikL.length ? '<h3>Sık yediklerin</h3><div class="cip">' + sikL.map((b, i) => `<button type="button" class="d ik kc" onclick="besinEkle(kayittan(sikL[${i}]))">+ ${esc(b.ad)} · ${sayi(b.g)} g</button>`).join('') + '</div>' : '');
+}
+const kayittan = b => { const h = BESINLER.find(x => x.kod && x.kod === b.kod); const olcu = h ? [[h.olcu.split(' · ')[0], h.g]].concat(h.ekOlcu || []) : [], o = olcu.find(x => Number.isInteger(b.g / x[1] * 2)); return { ...b, olcu, birim: o ? o[1] : b.g }; };
+function tekrarla(i) { oncekiL[i].Besinler.filter(b => b.g > 0).forEach(b => besinEkle(kayittan(b))); bildir('Listeye eklendi. Farklıysa düzelt, sonra kaydet.'); $('secili').scrollIntoView({ block: 'nearest' }); }
+$('o_tip').onchange = kolayCiz;
+function elleEkle() {
+  const g = H.say(N('e_g')), k = H.say(N('e_kcal'));
+  if (!N('e_ad') || !(g > 0) || k === null) return bildir('Ad, gram ve kcal gerekli', true);
+  besinEkle({ ad: N('e_ad'), g, kcal: k, p: H.say(N('e_p')) || 0, kh: H.say(N('e_kh')) || 0, y: H.say(N('e_y')) || 0 });
+  ['e_ad', 'e_g', 'e_kcal', 'e_p', 'e_kh', 'e_y'].forEach(x => { $(x).value = ''; });
+}
+$('o_kaydet').onclick = e => calis(e.currentTarget, async () => {
+  if (!sec.besin.length) throw new Error('Önce besin ekle');
+  const t = toplam();
+  await kayit('Ogunler', { Tarih: N('o_gun'), Saat: N('o_saat'), OgunTipi: N('o_tip'), Besinler: sec.besin.map(olcekli), Kcal: t.kcal, Protein: t.p, KH: t.kh, Yag: t.y, Not: N('o_not') });
+  sec.besin = []; $('o_not').value = ''; besinCiz(); await yenile(); kolayCiz(); bildir('Öğün kaydedildi');
+});
+// Görsel telefonda küçültülür; konum bilgisi (EXIF) de böylece silinir
+async function kucult(dosya, kenar) {
+  const b = await createImageBitmap(dosya), o = Math.min(1, kenar / Math.max(b.width, b.height)), c = document.createElement('canvas');
+  c.width = Math.round(b.width * o); c.height = Math.round(b.height * o); c.getContext('2d').drawImage(b, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', .82).split(',')[1];
+}
+$('foto').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) calis($('o_kaydet'), async () => {
+  bildir('Fotoğraf okunuyor…');
+  const r = await cagri('fotoAnaliz', { gorsel: await kucult(f, 1024) });
+  if (!r.besinler.length) throw new Error('Besin tanınamadı, elle ekleyebilirsin');
+  r.besinler.forEach(besinEkle); bildir(r.besinler.length + ' besin bulundu, gramları kontrol et');
+}); };
+
+// ── Antrenman ──
+$('f_ant').onsubmit = e => { e.preventDefault(); calis(e.submitter, async () => {
+  if (sec.rpe === null) throw new Error('Zorluğu işaretle');
+  await kayit('Antrenman', { Tarih: N('a_gun'), Saat: N('a_saat'), Tip: N('a_tip'), SureDk: N('a_dk'), RPE: sec.rpe, OnceKilo: N('a_once'), SonraKilo: N('a_sonra'), IcilenMl: N('a_ml') });
+  e.target.reset(); isaretle('rpe', ''); $('a_gun').value = bugun(); await yenile(); bildir('Antrenman kaydedildi');
+}); };
+$('dosya').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) calis(null, async () => {
+  const l = Aktar.oku(await f.text(), H.hrMaks(V.sporcu, bugun()).deger);
+  for (const k of l) await kayit('Antrenman', k);
+  await yenile(); bildir(l.length + ' antrenman yüklendi, zorluğunu puanla');
+}); };
+const polarBagla = d => calis(d, async () => { location.href = (await cagri('polarBaglanti')).adres; });
+
+// ── Saat ──
+const SAAT = [['UykuDk', 'Toplam uyku (sa:dk)', 1], ['DerinDk', 'Derin uyku (sa:dk)', 1], ['RemDk', 'REM uyku (sa:dk)', 1], ['UykuSkoru', 'Uyku puanı'], ['DinlenikNabiz', 'Dinlenik nabız'], ['HRV', 'HRV (ms)'], ['SpO2', 'SpO₂ (%)'], ['StresSkoru', 'Stres'], ['Adim', 'Adım']];
+$('saatAlan').innerHTML = SAAT.map(([k, a, s]) => `<label>${a}<input ${s ? 'placeholder="7:20"' : ''} inputmode="${s ? 'text' : 'numeric'}" id="w_${k}"></label>`).join('');
+const saatYaz = (k, s, v) => { $('w_' + k).value = v === '' || v === undefined ? '' : s ? Math.floor(v / 60) + ':' + String(v % 60).padStart(2, '0') : v; };
+function saatDoldur() { const g = gunluk(); SAAT.forEach(([k, , s]) => saatYaz(k, s, g[k])); }
+$('ekran').onchange = e => { const l = [...e.target.files].slice(0, 5); e.target.value = ''; if (l.length) calis($('saatKaydet'), async () => {
+  bildir('Ekran görüntüleri okunuyor…'); let n = 0;
+  for (const f of l) { const r = await cagri('saatOku', { gorsel: await kucult(f, 1400) }); SAAT.forEach(([k, , s]) => { if (r.degerler[k] !== undefined) { saatYaz(k, s, r.degerler[k]); n++; } }); }
+  bildir(n ? n + ' değer okundu. Kontrol edip kaydet.' : 'Değer okunamadı, elle girebilirsin', !n);
+}); };
+$('f_saat').onsubmit = e => { e.preventDefault(); calis(e.submitter, async () => {
+  const k = { Tarih: bugun(), SaatKaynak: 'huawei' }; let n = 0;
+  SAAT.forEach(([a, ad, s]) => {
+    const v = N('w_' + a); if (!v) return;
+    if (s) { const m = /^(\d{1,2})[:.,](\d{1,2})$/.exec(v); if (!m || Number(m[2]) > 59) throw new Error(ad + ': 7:20 biçiminde yaz'); k[a] = Number(m[1]) * 60 + Number(m[2]); } else k[a] = v;
+    n++;
+  });
+  if (!n) throw new Error('En az bir değer gir');
+  await kayit('Gunluk', k); await yenile(); ac('bugun'); bildir('Saat verisi kaydedildi');
+}); };
+
+// ── Başlangıç ──
+besinCiz();
+(async () => {
+  const k = new URLSearchParams(location.search).get('k'); if (k) $('g_kod').value = k;
+  try { ot = JSON.parse(localStorage.getItem(OT)); } catch (e) {}
+  if (!ot) return cikis();
+  try { await yenile(); ac('bugun'); } catch (e) { if (e.oturum) cikis(); bildir(e.message, true); if (!e.oturum) $('giris').hidden = false; }
+})();
+// Uygulama arka plandan dönünce (ör. ertesi sabah) veriler tazelenir
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ot && V && !$('p_bugun').hidden) yenile().catch(() => {}); });
+</script>
+</body>
+</html>
