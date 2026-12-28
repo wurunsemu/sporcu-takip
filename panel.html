@@ -16,6 +16,7 @@ main{padding:20px clamp(14px,2.5vw,32px) 60px;min-width:0}
 .dr.kirmizi::before{background:#eb6263}.dr.sari::before{background:#fbb315}.dr.yesil::before{background:#35c94c}
 .sek{display:flex;gap:4px;border-bottom:1px solid var(--cz);margin:16px 0;overflow-x:auto}
 .sek button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 13px;min-height:44px;color:var(--y2);cursor:pointer;white-space:nowrap}.sek button[aria-selected=true]{color:var(--y1);border-color:var(--ana);font-weight:700}
+.kon{display:inline-flex;gap:8px;align-items:center}.kon i{font-style:normal;font-weight:700;width:22px;height:22px;border-radius:50%;border:2px solid var(--cz);display:grid;place-items:center;font-size:.78rem;flex:none}.kon.tamam i{background:var(--iyi);border-color:var(--iyi);color:var(--iyiy)}
 .blok{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}.iki{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
 .uy{display:grid;grid-template-columns:110px 1fr;gap:4px 14px;border-top:1px solid var(--cz);padding:11px 0}.uy:first-of-type{border-top:0}.uy p{color:var(--y2);font-size:.88rem}.uy p b{color:var(--y1);font-weight:600}
 .kpi b{display:block;font-size:1.5rem;line-height:1.25}.kpi span{color:var(--y2);font-size:.85rem}
@@ -103,11 +104,18 @@ function grafikler(x) {
   };
 }
 
+// Sporcunun gördüğü listenin aynısı; dün de görünür ki ertesi sabah bakılabilsin
+function gunlukKontrolHtml(x) {
+  const t = bugun(), k = [t, H.gunEkle(t, -1)].map(g => H.gunlukKontrol(x.v.gunluk, x.v.ogun, x.v.antrenman, g, x.s.HedefSu));
+  const h = m => `<td><span class="kon ${m.durum}"><i aria-hidden="true">${{ tamam: '✓', eksik: '✗', yok: '–' }[m.durum]}</i>${esc(m.bilgi)}</span></td>`;
+  return `<div class="k"><h2>Günlük kontrol</h2><div class="tk"><table><thead><tr><th></th><th>Bugün · ${k[0].tamam}/${k[0].toplam}</th><th>Dün · ${k[1].tamam}/${k[1].toplam}</th></tr></thead><tbody>${k[0].liste.map((m, i) => `<tr><th>${m.ad}</th>${h(m)}${h(k[1].liste[i])}</tr>`).join('')}</tbody></table></div><p class="sol" style="margin-top:8px">Öğünlerde ✓ en az 3 öğün demektir; ara öğün, içecek ve yağ unutulmuş olabilir. Antrenman kaydı yoksa dinlenme günü olabilir.</p></div>`;
+}
+
 const EKRAN = {
   ozet(x) {
     const t = bugun(), y = H.yukOzeti(x.v.antrenman, t), b = H.beslenmeOrtalamasi(x.v.ogun, t), ea = H.enerjiKullanilabilirligi(x.v.ogun, x.v.antrenman, sonV(x), t), g = grafikler(x), son7 = gunler(7);
     const sabah = x.v.gunluk.filter(k => k.Hooper && son7.includes(k.Tarih)).length, okunmamis = x.v.not.filter(n => !n.Okundu).length;
-    return `<div class="k"><h2>Bugün bakılacaklar</h2>${x.u.map(u => `<div class="uy"><div>${rozet(u.seviye)}</div><div><b>${esc(u.baslik)}</b><p>${esc(u.kanit)}</p><p><b>Öneri:</b> ${esc(u.oneri)}</p></div></div>`).join('') || '<p>Kurallara takılan bir bulgu yok.</p>'}<p class="sol" style="margin-top:8px">Uyarılar kurala dayalı hatırlatmalardır, tanı değildir.</p></div>
+    return `${gunlukKontrolHtml(x)}<div class="k"><h2>Bugün bakılacaklar</h2>${x.u.map(u => `<div class="uy"><div>${rozet(u.seviye)}</div><div><b>${esc(u.baslik)}</b><p>${esc(u.kanit)}</p><p><b>Öneri:</b> ${esc(u.oneri)}</p></div></div>`).join('') || '<p>Kurallara takılan bir bulgu yok.</p>'}<p class="sol" style="margin-top:8px">Uyarılar kurala dayalı hatırlatmalardır, tanı değildir.</p></div>
     <div class="iz">${kpi('Haftalık yük', sayi(y.akut), 'Önceki hafta ' + sayi(y.oncekiHafta))}${kpi('Yük oranı (7/28)', y.oran === null ? '–' : sayi(y.oran, 2), y.oran === null ? `28 gün gerekli, ${y.gecmis} gün var` : '4 hafta ort. ' + sayi(y.kronik))}${kpi('Enerji kullanılabilirliği', ea.deger === null ? '–' : sayi(ea.deger, 1), ea.deger === null ? esc(ea.neden) : `kcal/kg YK · ${ea.gun} tam gün`)}${kpi('Protein', b.tamGun >= 3 && kilo(x) ? sayi(b.protein / kilo(x), 1) + ' g/kg' : '–', b.tamGun + ' tam gün')}${kpi('Kayıt düzeni', sabah + '/7', `sabah kontrolü · ${b.kayitliGun}/7 beslenme`)}</div>
     ${sureSec()}<div class="iki">${g.yuk()}${g.hrv()}${g.rhr()}${g.uyku()}${g.hooper()}${g.kilo()}</div>
     <div class="k"><h2>Müsabakalar</h2>${x.v.musabaka.filter(m => m.Tarih >= t).map(m => `<p>${gunAy(m.Tarih)} · <b>${esc(m.Ad)}</b> <button class="d ik kc" onclick="kayitSil(this,'Musabaka','${esc(m.ID)}')">Sil</button></p>`).join('') || '<p class="sol">Yaklaşan müsabaka yok.</p>'}<button class="d ik kc" style="margin-top:10px" onclick="kayitAc('Musabaka')">Müsabaka ekle</button></div>

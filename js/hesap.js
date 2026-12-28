@@ -292,8 +292,24 @@
 
     return u.sort((a, b) => RENK[b.seviye] - RENK[a.seviye]);
   }
+  // Günlük kontrol listesi: sporcu ekranı ve panel aynı kuralları kullanır.
+  // durum: 'tamam' ✓ · 'eksik' henüz girilmedi · 'yok' o gün gerekmeyebilir (antrenmansız gün)
+  function gunlukKontrol(gunluk, ogunler, antrenmanlar, tarih, hedefSu) {
+    const g = gunluk.find(x => x.Tarih === tarih) || {}, n = gunBeslenme(ogunler, tarih).n, an = antrenmanlar.filter(a => a.Tarih === tarih);
+    const puansiz = an.filter(a => say(a.RPE) === null).length, su = say(g.Su_ml) || 0, hs = say(hedefSu), uy = say(g.UykuDk);
+    const m = (k, ad, tamam, bilgi, yok) => ({ k, ad, durum: tamam ? 'tamam' : yok ? 'yok' : 'eksik', bilgi });
+    const l = [
+      m('sabah', 'Sabah kontrolü', !!say(g.Hooper), say(g.Hooper) ? 'Tamam' : 'Girilmedi'),
+      m('saat', 'Saat verisi', !!uy, uy ? 'Tamam' : 'Girilmedi'),
+      m('yemek', 'Öğünler', n >= 3, n ? n + ' öğün' + (n < 3 ? ', en az 3' : '') : 'Girilmedi'),
+      m('ant', 'Antrenman', an.length && !puansiz, puansiz ? puansiz + ' puan bekliyor' : an.length ? an.length + ' kayıt' : 'Kayıt yok', !an.length),
+      m('su', 'Su', hs ? su >= hs : su > 0, su || hs ? su.toLocaleString('tr-TR') + (hs ? ' / ' + hs.toLocaleString('tr-TR') : '') + ' ml' : 'Girilmedi')
+    ];
+    const say_ = l.filter(x => x.durum !== 'yok');
+    return { liste: l, tamam: say_.filter(x => x.durum === 'tamam').length, toplam: say_.length };
+  }
   const durum = u => u.some(x => x.seviye === 'kirmizi') ? 'kirmizi' : u.some(x => x.seviye === 'sari') ? 'sari' : u.some(x => x.konu === 'kayıt') ? 'gri' : 'yesil';
 
-  const H = { say, yuvarla, ort, ss, gunNo, gunEkle, bugun, aralik, yas, srpe, trimp, gunlukYuk, yukOzeti, tabanSapmasi, hooper, gunBeslenme, beslenmeOrtalamasi, ffm, netEgzersizKcal, enerjiKullanilabilirligi, ter, bolgeler, bolgeSureleri, hrMaks, yukSinifi, gunHedefi, uyarilar, durum };
+  const H = { say, yuvarla, ort, ss, gunNo, gunEkle, bugun, aralik, yas, srpe, trimp, gunlukYuk, yukOzeti, tabanSapmasi, hooper, gunBeslenme, beslenmeOrtalamasi, ffm, netEgzersizKcal, enerjiKullanilabilirligi, ter, bolgeler, bolgeSureleri, hrMaks, yukSinifi, gunHedefi, uyarilar, gunlukKontrol, durum };
   if (typeof module !== 'undefined' && module.exports) module.exports = H; else kok.Hesap = H;
 })(typeof self !== 'undefined' ? self : this);

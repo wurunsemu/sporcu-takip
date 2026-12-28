@@ -46,7 +46,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 <div id="uyg" hidden>
 <header><div class="s" style="flex-wrap:nowrap;min-width:0"><div class="logo" aria-hidden="true"></div><div><h1 id="ad"></h1><div class="sol" id="alt"></div></div></div><div class="s" style="flex-wrap:nowrap"><button class="d ik kc tema"></button><button class="d ik kc" onclick="cikis()">Çıkış</button></div></header>
 <main>
-<section id="p_bugun"><div id="notlar"></div><div class="k"><h2>Bugün</h2><div id="gorevler"></div></div><div class="k"><h2>Beslenme hedefin</h2><div id="hedef"></div></div>
+<section id="p_bugun"><div id="notlar"></div><div class="k"><div class="s ara"><h2>Bugün</h2><b class="sol" id="gorevSay"></b></div><div id="gorevler"></div></div><div class="k"><h2>Beslenme hedefin</h2><div id="hedef"></div></div>
   <div class="k"><h2 id="suYazi"></h2><div class="s"><button class="d ik" onclick="suEkle(this,200)">+200 ml</button><button class="d ik" onclick="suEkle(this,500)">+500 ml</button><button class="d ik" onclick="suEkle(this,-200)">−200 ml</button></div></div></section>
 
 <section id="p_sabah" hidden><form class="k" id="f_sabah"><h2>Sabah kontrolü</h2><div id="sorular"></div>
@@ -143,9 +143,9 @@ function ciz() {
   const m = V.Musabaka.sort((a, b) => a.Tarih < b.Tarih ? -1 : 1)[0], kalan = m ? H.gunNo(m.Tarih) - H.gunNo(t) : null;
   $('notlar').innerHTML = V.Notlar.filter(n => !n.Okundu).map(n => `<div class="k not"><h2>Diyetisyeninden</h2><p>${esc(n.Metin)}</p><button class="d ik kc" style="margin-top:10px" onclick="okundu(this,'${esc(n.ID)}')">Okudum</button></div>`).join('')
     + (m && kalan <= 14 ? `<p>🏆 <b>${esc(m.Ad)}</b> · ${kalan ? kalan + ' gün kaldı' : 'bugün'}</p>` : '');
-  const gorev = (tamam, ad, alt, sayfa) => `<button class="gorev ${tamam ? 'tamam' : ''}" onclick="ac('${sayfa}')"><span class="isaret" aria-hidden="true">${tamam ? '✓' : ''}</span><b>${ad}</b><i>${alt}</i></button>`;
-  $('gorevler').innerHTML = gorev(g.Hooper, 'Sabah kontrolü', g.Hooper ? 'Tamam' : '1 dakika', 'sabah') + gorev(g.UykuDk, 'Saat verisi', g.UykuDk ? 'Tamam' : 'Uyku, nabız', 'saat')
-    + gorev(bes.n >= 3, 'Öğünler', bes.n + ' öğün', 'yemek') + gorev(an.length && !puansiz.length, 'Antrenman', puansiz.length ? puansiz.length + ' puan bekliyor' : an.length ? an.length + ' kayıt' : 'Antrenmandan sonra', 'ant');
+  const kon = H.gunlukKontrol(V.Gunluk, V.Ogunler, V.Antrenman, t, s.HedefSu);
+  $('gorevSay').textContent = kon.tamam === kon.toplam ? '✓ Bugünlük tamam' : kon.tamam + ' / ' + kon.toplam;
+  $('gorevler').innerHTML = kon.liste.map(x => `<button class="gorev ${x.durum}" onclick="${x.k === 'su' ? "$('suYazi').scrollIntoView({block:'center'})" : `ac('${x.k}')`}"><span class="isaret" aria-hidden="true">${x.durum === 'tamam' ? '✓' : ''}</span><b>${x.ad}</b><i>${x.durum === 'yok' ? 'Antrenmandan sonra' : x.bilgi}</i></button>`).join('');
   const h = H.gunHedefi(s, rehber, H.say(s.Kilo), an);
   const cubuk = (ad, v, hd, b) => `<div style="margin-bottom:11px"><div class="s ara"><span>${ad}</span><span>${sayi(v)}${hd ? ' / ' + (hd[0] === hd[1] ? sayi(hd[0]) : sayi(hd[0]) + '–' + sayi(hd[1])) : ''} ${b}</span></div>${hd ? `<div class="cub"><i style="width:${Math.min(100, v / hd[0] * 100)}%"></i></div>` : ''}</div>`;
   $('hedef').innerHTML = cubuk('Enerji', bes.kcal, h.kcal ? [h.kcal, h.kcal] : null, 'kcal') + cubuk('Karbonhidrat', bes.kh, h.kh, 'g') + cubuk('Protein', bes.protein, h.protein, 'g')
