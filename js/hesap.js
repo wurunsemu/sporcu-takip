@@ -184,6 +184,44 @@
     return y === null ? { deger: null, tahmin: true } : { deger: Math.round(208 - 0.7 * y), tahmin: true };
   }
 
+  // ── HRV, VO₂maks, en yüksek nabız ──────────────────────────
+  const pazartesi = t => gunEkle(t, -((new Date(gunNo(t) * GUN_MS).getUTCDay() + 6) % 7));
+  // Haftalık özet: HRV her gün gerekmez, haftada tek giriş de çalışır. HRV geometrik ortalamadır (çarpık dağılır).
+  function haftalikOzet(v, tarih, hafta = 12) {
+    const bu = pazartesi(tarih);
+    return Array.from({ length: hafta }, (_, i) => {
+      const t = gunEkle(bu, -7 * (hafta - 1 - i)), son = gunEkle(t, 6), ic = r => r.Tarih >= t && r.Tarih <= son && r.Tarih <= tarih;
+      const g = v.gunluk.filter(ic), al = k => g.map(r => say(r[k])).filter(x => x !== null && x > 0), h = al('HRV');
+      const tam = aralik(son, 7).filter(q => q <= tarih).map(q => gunBeslenme(v.ogun, q)).filter(q => q.n >= 3);
+      const y = v.antrenman.filter(ic).map(srpe).filter(x => x !== null);
+      return { t, hrv: h.length ? yuvarla(Math.exp(ort(h.map(Math.log))), 1) : null, n: h.length, nabiz: yuvarla(ort(al('DinlenikNabiz')), 1), uykuDk: yuvarla(ort(al('UykuDk')), 0),
+        hooper: yuvarla(ort(al('Hooper')), 1), kcal: tam.length ? yuvarla(ort(tam.map(q => q.kcal)), 0) : null, kh: tam.length ? yuvarla(ort(tam.map(q => q.kh)), 0) : null, tamGun: tam.length, yuk: y.length ? topla(y) : null };
+    });
+  }
+  // Son HRV'li hafta, önceki haftaların ortalaması ± 1 SS ile karşılaştırılır (ln üzerinden; tek kötü hafta aralığı bozmaz); en az 4 önceki hafta gerekir
+  function hrvDurumu(haftalar) {
+    const l = haftalar.filter(h => h.hrv !== null);
+    if (!l.length) return { durum: 'yok', son: null, onceki: 0 };
+    const son = l[l.length - 1], o = l.slice(0, -1).map(h => h.hrv);
+    if (o.length < 4) return { durum: 'az', son, onceki: o.length };
+    const ln = o.map(Math.log), m = ort(ln), sd = ss(ln), alt = yuvarla(Math.exp(m - sd), 0), ust = yuvarla(Math.exp(m + sd), 0);
+    return { durum: son.hrv < alt ? 'dusuk' : son.hrv > ust ? 'yuksek' : 'aralikta', son, onceki: o.length, alt, ust };
+  }
+  // Saha testi tahminleri (ECG Logger ile aynı formüller). cins: 'E' / 'K'. Eksik ya da sınır dışı girişte null.
+  const VO2 = {
+    nabizOrani: (cins, hrMaksDeger, hrDin) => (cins === 'E' ? 15.3 : 14.5) * hrMaksDeger / hrDin,                    // Uth 2004 / 2005
+    mekik: (hiz, yasi) => { const a = yasi >= 18 ? 18 : yasi; return 31.025 + 3.238 * hiz - 3.248 * a + 0.1536 * hiz * a; },   // Léger 1988
+    mekikHizi: seviye => 8.5 + 0.5 * (Math.floor(seviye) - 1),
+    basamak: (cins, nabiz) => cins === 'E' ? 111.33 - 0.42 * nabiz : 65.81 - 0.1847 * nabiz,                         // McArdle 1972
+    yuruyus: (agirlik, yasi, cins, dk, nabiz) => 132.853 - 0.0769 * agirlik * 2.20462 - 0.3877 * yasi + (cins === 'E' ? 6.315 : 0) - 3.2649 * dk - 0.1565 * nabiz   // Kline 1987
+  };
+  // Kayıtlarda görülen en yüksek nabız (antrenman ve test)
+  function enYuksekNabiz(antrenman, testler) {
+    const l = antrenman.map(a => ({ t: a.Tarih, v: say(a.MaksNabiz), k: 'antrenman' })).concat((testler || []).filter(q => q.Test === TEST_NABIZ).map(q => ({ t: q.Tarih, v: say(q.Deger), k: 'test' }))).filter(q => q.v !== null);
+    return l.length ? l.reduce((a, b) => b.v > a.v ? b : a) : null;
+  }
+  const TEST_NABIZ = 'En yüksek nabız', TEST_HRV = 'HRV RMSSD (5 dk ölçüm)', TEST_HRR = 'Nabız toparlanması (60 sn)';
+
   // ── Günün hedefi ───────────────────────────────────────────
   function yukSinifi(dk, rpe) {
     if (!dk) return 'dinlenme';
@@ -246,7 +284,11 @@
     const hrvKotu = hrv.hazir && hrv.z <= -1, rhrKotu = rhr.hazir && rhr.son - rhr.taban >= 5;
     if (hrvKotu && rhrKotu) ekle('kirmizi', 'toparlanma', 'HRV düştü, dinlenik nabız yükseldi', `HRV ${hrv.taban}→${hrv.son} ms · nabız ${rhr.taban}→${rhr.son}`, 'Yük, uyku, hastalık ve enerji alımını birlikte değerlendirin');
     else if (hrvKotu) ekle('sari', 'toparlanma', 'HRV kendi tabanının altında', `7 gün ort. ${hrv.son} ms, taban ${hrv.taban} ms`, 'Eğilimi izleyin; uyku ve yükle birlikte bakın');
-    else if (rhrKotu) ekle('sari', 'toparlanma', 'Dinlenik nabız yükseldi', `${rhr.taban}→${rhr.son} atım/dk`, 'Hastalık, sıvı ve yük açısından sorgulayın');
+    else if (!hrv.hazir) {
+      const hd = hrvDurumu(haftalikOzet(v, tarih));
+      if (hd.durum === 'dusuk' && gunNo(tarih) - gunNo(hd.son.t) < 14) ekle('bilgi', 'toparlanma', 'Haftalık HRV olağan aralığın altında', `${hd.son.hrv} ms (${hd.son.n} gün); olağan aralığı ${hd.alt}–${hd.ust} ms (önceki ${hd.onceki} hafta)`, 'Enerji ve karbonhidrat alımı, uyku, sıvı ve yükle birlikte bakın');
+    }
+    if (rhrKotu && !hrvKotu) ekle('sari', 'toparlanma', 'Dinlenik nabız yükseldi', `${rhr.taban}→${rhr.son} atım/dk`, 'Hastalık, sıvı ve yük açısından sorgulayın');
     const uyku = ge.filter(g => gunNo(g.Tarih) > gunNo(tarih) - 7).map(g => say(g.UykuDk)).filter(Boolean);
     if (uyku.length >= 3 && ort(uyku) < 420) ekle(ort(uyku) < 360 ? 'kirmizi' : 'sari', 'uyku', `Uyku ort. ${yuvarla(ort(uyku) / 60, 1)} saat`, `Son 7 günde ${uyku.length} gece`, 'Uyku düzenini ve geç antrenman saatlerini konuşun');
 
@@ -310,6 +352,6 @@
   }
   const durum = u => u.some(x => x.seviye === 'kirmizi') ? 'kirmizi' : u.some(x => x.seviye === 'sari') ? 'sari' : u.some(x => x.konu === 'kayıt') ? 'gri' : 'yesil';
 
-  const H = { say, yuvarla, ort, ss, gunNo, gunEkle, bugun, aralik, yas, srpe, trimp, gunlukYuk, yukOzeti, tabanSapmasi, hooper, gunBeslenme, beslenmeOrtalamasi, ffm, netEgzersizKcal, enerjiKullanilabilirligi, ter, bolgeler, bolgeSureleri, hrMaks, yukSinifi, gunHedefi, uyarilar, gunlukKontrol, durum };
+  const H = { say, yuvarla, ort, ss, gunNo, gunEkle, bugun, aralik, yas, srpe, trimp, gunlukYuk, yukOzeti, tabanSapmasi, hooper, gunBeslenme, beslenmeOrtalamasi, ffm, netEgzersizKcal, enerjiKullanilabilirligi, ter, bolgeler, bolgeSureleri, hrMaks, yukSinifi, gunHedefi, pazartesi, haftalikOzet, hrvDurumu, VO2, enYuksekNabiz, TEST_NABIZ, TEST_HRV, TEST_HRR, uyarilar, gunlukKontrol, durum };
   if (typeof module !== 'undefined' && module.exports) module.exports = H; else kok.Hesap = H;
 })(typeof self !== 'undefined' ? self : this);

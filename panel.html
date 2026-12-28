@@ -98,7 +98,7 @@ function ciz() {
   if (!x) { $('ust').innerHTML = '<h1>İlk sporcunuzu ekleyin</h1><p class="sol">Eklediğinizde sporcuya göndereceğiniz giriş kodu ve PIN oluşur.</p>'; $('icerik').innerHTML = ''; return; }
   const s = x.s, y = H.yas(s.DogumTarihi, bugun());
   $('ust').innerHTML = `<div class="s ara"><div><h1>${esc(s.Ad)}</h1><p class="sol">${[esc(s.Brans), esc(s.Disiplin), y !== null ? y + ' yaş' : '', Rehber.fazlar[s.Faz] || ''].filter(Boolean).join(' · ')}</p></div><div class="s"><button class="d ik" onclick="notAc()">Mesaj gönder</button><button class="d ik" onclick="profilAc('${esc(s.ID)}')">Profil</button></div></div>`;
-  $('sekmeler').innerHTML = [['ozet', 'Özet'], ['beslenme', 'Beslenme'], ['besin', 'Besin öğesi raporu'], ['yuk', 'Antrenman'], ['vucut', 'Vücut ve test'], ['rehber', 'Branş rehberi'], ['rapor', 'Antrenör raporu']].map(([k, a]) => `<button role="tab" aria-selected="${k === sekme}" onclick="sekme='${k}';ciz()">${a}</button>`).join('');
+  $('sekmeler').innerHTML = [['ozet', 'Özet'], ['beslenme', 'Beslenme'], ['besin', 'Besin öğesi raporu'], ['yuk', 'Antrenman'], ['hrv', 'HRV ve kondisyon'], ['vucut', 'Vücut ve test'], ['rehber', 'Branş rehberi'], ['rapor', 'Antrenör raporu']].map(([k, a]) => `<button role="tab" aria-selected="${k === sekme}" onclick="sekme='${k}';ciz()">${a}</button>`).join('');
   $('icerik').innerHTML = '<div class="blok">' + EKRAN[sekme](x) + '</div>';
 }
 function sec(id) { secili = id; hGun = null; sekme = 'ozet'; ciz(); scrollTo(0, 0); }
@@ -140,7 +140,7 @@ function grafikler(x) {
   const t = bugun(), hrv = H.tabanSapmasi(x.v.gunluk, 'HRV', t, true), rhr = H.tabanSapmasi(x.v.gunluk, 'DinlenikNabiz', t, false);
   return {
     yuk: () => grafik({ baslik: 'Günlük antrenman yükü', birim: 'sRPE', tur: 'cubuk', veri: yukSeri(x), en: 1, not: 'Zorluk (0–10) × süre (dk). Zorluk puanı girilmeyen antrenman görünmez' }),
-    hrv: () => grafik({ baslik: 'HRV', birim: 'ms', veri: seri(x.v.gunluk, 'HRV'), bant: tabanBandi(hrv), not: hrv.hazir ? 'Yeşil çizgi: kişisel taban (önceki 28 gün)' : 'Kişisel taban için en az 10 günlük geçmiş gerekir' }),
+    hrv: () => grafik({ baslik: 'HRV', birim: 'ms', veri: seri(x.v.gunluk, 'HRV'), bosluk: 10, bant: tabanBandi(hrv), not: hrv.hazir ? 'Yeşil çizgi: kişisel taban (önceki 28 gün)' : 'Haftada bir giriş yeter; haftalık gidişat “HRV ve kondisyon” sekmesinde' }),
     rhr: () => grafik({ baslik: 'Dinlenik nabız', birim: 'atım/dk', veri: seri(x.v.gunluk, 'DinlenikNabiz'), bant: tabanBandi(rhr), not: rhr.hazir ? 'Yeşil çizgi: kişisel taban' : '' }),
     uyku: () => grafik({ baslik: 'Uyku', birim: 'saat', tur: 'cubuk', ondalik: 1, veri: seri(x.v.gunluk, 'UykuDk').map(d => ({ t: d.t, v: d.v === null ? null : d.v / 60 })), bant: [7, 9], not: 'Yeşil alan: 7–9 saat' }),
     hooper: () => grafik({ baslik: 'Hooper toplamı', birim: '/ 28', tur: 'cubuk', eksen: [0, 28, 7], esik: [14, 20], veri: seri(x.v.gunluk, 'Hooper'), not: 'Dört sorunun toplamı, düşük olması iyidir. Kesik çizgiler: 14 üstü izle, 20 üstü öncelikli' }),
@@ -212,6 +212,26 @@ const EKRAN = {
     const y = H.yukOzeti(x.v.antrenman, bugun()), hm = H.hrMaks(x.s, bugun()), l = x.v.antrenman.slice().sort((a, b) => a.Tarih + a.Saat < b.Tarih + b.Saat ? 1 : -1).slice(0, 40);
     return `<div class="iz">${kpi('Bu hafta', sayi(y.akut), 'sRPE')}${kpi('4 hafta ort.', sayi(y.kronik), 'haftalık')}${kpi('Monotonluk', y.monotonluk === null ? '–' : sayi(y.monotonluk, 1), '2 üstü: günler birbirine çok benziyor')}${kpi('HRmaks', sayi(hm.deger), hm.tahmin ? 'Yaştan tahmin' : 'Ölçülen')}</div>${sureSec()}${grafikler(x).yuk()}
     <div class="k"><div class="s ara"><h2>Antrenmanlar</h2>${D.polarHazir ? '<button class="d ik kc" onclick="polarCek(this)">Polar’dan şimdi çek</button>' : ''}</div><div class="tk"><table><thead><tr><th>Zaman</th><th>Tür</th><th>Süre</th><th>RPE</th><th>Yük</th><th>Ort./maks. nabız</th><th>B4+B5</th><th>TRIMP</th><th>kcal</th><th>Ter</th><th>Kaynak</th></tr></thead><tbody>${l.map(a => { const r = H.ter(a), z = say(a.Z4) === null && say(a.Z5) === null ? null : (say(a.Z4) || 0) + (say(a.Z5) || 0); return `<tr><td>${gunAy(a.Tarih)} ${esc(a.Saat)}</td><td>${esc(a.Tip)}</td><td>${sayi(a.SureDk)} dk</td><td>${sayi(a.RPE)}</td><td>${sayi(H.srpe(a))}</td><td>${sayi(a.OrtNabiz)} / ${sayi(a.MaksNabiz)}</td><td>${z === null ? '–' : sayi(z) + ' dk'}</td><td>${sayi(H.trimp(a))}</td><td>${sayi(a.Kcal)}</td><td>${r ? `${sayi(r.saatlikL, 1)} L/sa · %${sayi(r.yuzde, 1)}` : '–'}</td><td>${esc(a.Kaynak || 'sporcu')}</td></tr>`; }).join('')}</tbody></table></div>${l.length ? '' : '<p class="bos">Henüz antrenman yok.</p>'}<p class="sol" style="margin-top:8px">B4+B5: HRmaks’ın %80 üstünde geçen süre. Ter: saatlik kayıp ve vücut ağırlığı kaybı yüzdesi.</p></div>`;
+  },
+  hrv(x) {
+    const t = bugun(), hf = H.haftalikOzet(x.v, t), hd = H.hrvDurumu(hf), son = hd.son, en = H.enYuksekNabiz(x.v.antrenman, x.v.test), hm = H.hrMaks(x.s, t), kg = kilo(x);
+    const testler = ad => x.v.test.filter(k => k.Test === ad), vo = [...new Set(x.v.test.map(k => k.Test))].filter(a => /^VO[₂2]\s*ma/i.test(a)), sonVo = x.v.test.filter(k => vo.includes(k.Test)).pop();
+    const D_ = { yok: ['–', 'Henüz HRV girilmedi'], az: [son && sayi(son.hrv) + ' ms', `Yorum için 4 önceki hafta gerekir, ${hd.onceki} var`], aralikta: [son && sayi(son.hrv) + ' ms', 'Olağan aralığında (' + sayi(hd.alt) + '–' + sayi(hd.ust) + ')'], dusuk: [son && sayi(son.hrv) + ' ms', '▼ Olağan aralığın altında (' + sayi(hd.alt) + '–' + sayi(hd.ust) + ')'], yuksek: [son && sayi(son.hrv) + ' ms', '▲ Olağan aralığın üstünde (' + sayi(hd.alt) + '–' + sayi(hd.ust) + ')'] }[hd.durum];
+    const hs = k => hf.map(h => ({ t: h.t, v: h[k] })), tg = (ad, baslik, br, not) => { const l = testler(ad); if (!l.length) return ''; const n = Math.min(730, Math.max(28, H.gunNo(t) - H.gunNo(l[0].Tarih) + 3)); return grafik({ baslik, birim: br, ondalik: br === 'ml/kg/dk' ? 1 : 0, veri: seri(l, 'Deger', n), bosluk: 800, not }); };
+    const mx = x.v.antrenman.filter(a => say(a.MaksNabiz) !== null), gn = mx.length ? Math.min(112, Math.max(14, H.gunNo(t) - H.gunNo(mx.reduce((a, b) => a.Tarih < b.Tarih ? a : b).Tarih) + 1)) : 14;
+    const mxS = gunler(gn).map(g => { const l = mx.filter(a => a.Tarih === g).map(a => say(a.MaksNabiz)); return { t: g, v: l.length ? Math.max(...l) : null }; });
+    const yeni = en && (hm.deger === null || en.v > hm.deger);
+    return `<div class="s"><button class="d" onclick="vo2Ac()">VO₂maks hesapla</button><button class="d ik" onclick="olcumAc()">HRV ya da nabız testi ekle</button></div>
+    <div class="iz">${kpi('Haftalık HRV', D_[0], D_[1])}${kpi('VO₂maks (tahmin)', sonVo ? sayi(sonVo.Deger, 1) : '–', sonVo ? esc(sonVo.Test.replace(/^VO₂maks · /, '')) + ' · ' + gunAy(sonVo.Tarih) : 'Henüz test yok')}${kpi('Görülen en yüksek nabız', en ? sayi(en.v) : '–', en ? gunAy(en.t) + ' · ' + en.k : 'Nabızlı kayıt yok')}${kpi('Kullanılan HRmaks', sayi(hm.deger), hm.tahmin ? 'Yaştan tahmin' : 'Profilden')}</div>
+    ${yeni ? `<div class="k"><p><b>Görülen nabız (${sayi(en.v)}) kullanılan HRmaks’tan yüksek.</b> Ölçüm hatası değilse profildeki HRmaks’ı güncelleyin; nabız bölgeleri buna göre hesaplanır.</p><button class="d ik kc" style="margin-top:10px" onclick="profilAc('${esc(x.s.ID)}')">Profili aç</button></div>` : ''}
+    <h3 class="gb">HRV · haftalık gidişat</h3><div class="iki">${grafik({ baslik: 'HRV (haftalık)', birim: 'ms', veri: hs('hrv'), bosluk: 28, bant: hd.alt ? [hd.alt, hd.ust] : null, not: (hd.alt ? 'Yeşil alan: önceki haftalara göre olağan aralık. ' : '') + 'Tarih, haftanın pazartesi günüdür' })}${grafik({ baslik: 'Dinlenik nabız (haftalık)', birim: 'atım/dk', veri: hs('nabiz'), bosluk: 28 })}</div>
+    <div class="k"><h2>HRV ile birlikte bakın</h2><div class="tk"><table><thead><tr><th>Hafta</th><th>HRV (gün)</th><th>Nabız</th><th>Uyku</th><th>Hooper</th><th>Enerji</th><th>KH</th><th>Yük</th></tr></thead><tbody>${hf.slice(-6).reverse().map(h => `<tr><td>${gunAy(h.t)}</td><td>${h.hrv === null ? '–' : '<b>' + sayi(h.hrv) + '</b> ms (' + h.n + ')'}</td><td>${sayi(h.nabiz)}</td><td>${saatDk(h.uykuDk)}</td><td>${sayi(h.hooper, 1)}</td><td>${h.kcal === null ? '–' : sayi(h.kcal) + ' kcal'}</td><td>${h.kh === null || !kg ? '–' : sayi(h.kh / kg, 1) + ' g/kg'}</td><td>${sayi(h.yuk)}</td></tr>`).join('')}</tbody></table></div>
+      <p class="sol" style="margin-top:8px">Günlük ortalamalar; yük haftalık toplamdır. Enerji ve KH yalnız en az 3 öğün girilen günlerden hesaplanır.</p>
+      <h3>HRV düştüyse sırayla sorun</h3><ul style="padding-left:20px"><li>Enerji ve karbonhidrat, artan antrenman yükünü karşılıyor mu?</li><li>Uyku kısaldı mı, alkol ya da geç saatte ağır öğün var mı?</li><li>Sıvı alımı yeterli mi, idrar rengi koyu mu?</li><li>Hastalık, ağrı, seyahat ya da stres var mı? Kadın sporcuda döngünün hangi dönemi?</li></ul>
+      <p class="sol" style="margin-top:8px">Haftada tek gece girilirse değer çok oynar; tek düşüşe göre plan değiştirmeyin. HRV tanı koydurmaz.</p></div>
+    <h3 class="gb">VO₂maks</h3><div class="iki">${vo.map(a => tg(a, a, 'ml/kg/dk', 'Tahmin; yalnız aynı yöntemle yapılanlar karşılaştırılır')).join('') || '<div class="k"><p class="bos">Henüz test yok. “VO₂maks hesapla” ile ekleyin.</p></div>'}</div>
+    <h3 class="gb">Nabız</h3><div class="iki">${grafik({ baslik: 'Antrenmandaki en yüksek nabız', birim: 'atım/dk', veri: mxS, bosluk: 14, not: 'Antrenmanda görülen değer gerçek HRmaks’tan düşük olabilir' })}${tg(H.TEST_NABIZ, 'Testte ölçülen en yüksek nabız', 'atım/dk')}${tg(H.TEST_HRR, 'Nabız toparlanması (60 sn)', 'atım/dk', 'Egzersiz bitince 60 saniyede düşen atım; artması iyidir')}${tg(H.TEST_HRV, 'HRV · 5 dakikalık ölçüm (RMSSD)', 'ms', 'Saat HRV’siyle karşılaştırmayın; yöntem farklıdır')}</div>
+    ${x.v.test.some(k => vo.includes(k.Test) || [H.TEST_NABIZ, H.TEST_HRV, H.TEST_HRR].includes(k.Test)) ? `<details class="k"><summary>Test kayıtları</summary><div class="tk"><table><tbody>${x.v.test.filter(k => vo.includes(k.Test) || [H.TEST_NABIZ, H.TEST_HRV, H.TEST_HRR].includes(k.Test)).slice().reverse().map(k => `<tr><td>${gunAy(k.Tarih)}</td><td>${esc(k.Test)}</td><td><b>${sayi(k.Deger, 1)}</b> ${esc(k.Birim)}</td><td class="sol">${esc(k.Not)}</td><td><button class="d ik kc" onclick="kayitSil(this,'Testler','${esc(k.ID)}')">Sil</button></td></tr>`).join('')}</tbody></table></div></details>` : ''}`;
   },
   vucut(x) {
     const v = x.v.vucut, n = v.length ? Math.max(14, H.gunNo(bugun()) - H.gunNo(v[0].Tarih) + 1) : 28, bos = 400, cr = (b, k, br) => grafik({ baslik: b, birim: br, ondalik: 1, veri: seri(v, k, Math.min(n, 365)), bosluk: bos });
@@ -347,6 +367,46 @@ function kayitAc(tablo) {
     Musabaka: ['Müsabaka', t + alan('Bitis', 'Bitiş', '', 'type="date"') + alan('Ad', 'Adı', '', 'required')] }[tablo];
   formAc(ic[0], `<div class="iz">${ic[1]}</div>`, async k => { k.SporcuID = secili; if (tablo === 'Vucut') k.Kaynak = 'elle'; await cagri('kayitEkle', { tablo, kayit: k }); kapat(); await yenile(); bildir('Kaydedildi'); });
   if (tablo === 'Testler') { const f = $('kutu').querySelector('form'); f.Test.oninput = () => { const q = r.testler.find(z => z[0] === f.Test.value); if (q) f.Birim.value = q[1]; }; }
+}
+// VO₂maks saha testleri: hesaplar, sonucu yöntemiyle birlikte "Testler"e yazar
+const VO2_YONTEM = {
+  mekik: ['20 m mekik koşusu', [['seviye', 'Tamamlanan son seviye']]],
+  basamak: ['Basamak testi (41,3 cm, 3 dk)', [['nabiz', 'Bitişten 5–20 sn sonraki nabız']]],
+  yuruyus: ['1 mil (1609 m) yürüyüş', [['dk', 'Süre (dakika)'], ['nabiz', 'Bitiş nabzı'], ['kg', 'Vücut ağırlığı (kg)']]],
+  oran: ['Nabız oranı (testsiz, kaba tahmin)', [['hrmaks', 'Ölçülmüş en yüksek nabız'], ['hrdin', 'Dinlenik nabız']]],
+  olcum: ['Laboratuvar ya da saat sonucu', [['deger', 'VO₂maks (ml/kg/dk)'], ['kaynak', 'Nerede / hangi cihaz']]]
+};
+function vo2Hesap(k, s) {
+  const n = a => { const v = say(k[a]); if (v === null || v <= 0) throw new Error('Alanları sayıyla doldurun'); return v; }, y = H.yas(s.DogumTarihi, k.Tarih || bugun()), c = s.Cinsiyet;
+  const kisi = (yasGerek, cinsGerek) => { if (yasGerek && y === null) throw new Error('Profilde doğum tarihi yok'); if (cinsGerek && !['E', 'K'].includes(c)) throw new Error('Profilde cinsiyet yok'); };
+  let v, not;
+  if (k.yontem === 'mekik') { kisi(true); const h = H.VO2.mekikHizi(n('seviye')); if (n('seviye') < 1 || n('seviye') > 21) throw new Error('Seviye 1–21 arasında olmalı'); v = H.VO2.mekik(h, y); not = 'Seviye ' + Math.floor(n('seviye')) + ', ' + sayi(h, 1) + ' km/sa'; }
+  else if (k.yontem === 'basamak') { kisi(false, true); v = H.VO2.basamak(c, n('nabiz')); not = 'Toparlanma nabzı ' + n('nabiz'); }
+  else if (k.yontem === 'yuruyus') { kisi(true, true); v = H.VO2.yuruyus(n('kg'), y, c, n('dk'), n('nabiz')); not = sayi(n('dk'), 1) + ' dk, nabız ' + n('nabiz'); }
+  else if (k.yontem === 'oran') { kisi(false, true); v = H.VO2.nabizOrani(c, n('hrmaks'), n('hrdin')); not = 'HRmaks ' + n('hrmaks') + ', dinlenik ' + n('hrdin'); }
+  else { v = n('deger'); not = String(k.kaynak || '').slice(0, 100); }
+  if (!(v >= 15 && v <= 95)) throw new Error('Sonuç olağan dışı (' + sayi(v, 1) + '). Girilen değerleri kontrol edin.');
+  return { v: Math.round(v * 10) / 10, not };
+}
+function vo2Ac() {
+  const x = S[secili], ilk = { kg: kilo(x) || '', hrmaks: say(x.s.HRmaks) || '', hrdin: Math.round(H.haftalikOzet(x.v, bugun(), 1)[0].nabiz) || '' };
+  formAc('VO₂maks hesapla', `<div class="iz">${alan('Tarih', 'Tarih', bugun(), `type="date" max="${bugun()}" required`)}<label>Yöntem<select name="yontem">${Object.entries(VO2_YONTEM).map(([k, [a]]) => `<option value="${k}">${a}</option>`).join('')}</select></label></div><div class="iz" id="vo2Alan" style="margin-top:12px"></div><p id="vo2Sonuc" role="status" style="margin-top:14px;font-weight:700"></p><p class="sol" id="vo2Not" style="margin-top:6px"></p>`, async k => {
+    const r = vo2Hesap(k, x.s);
+    await cagri('kayitEkle', { tablo: 'Testler', kayit: { SporcuID: x.s.ID, Tarih: k.Tarih, Test: 'VO₂maks · ' + VO2_YONTEM[k.yontem][0], Deger: r.v, Birim: 'ml/kg/dk', Not: r.not } });
+    kapat(); await yenile(); bildir('VO₂maks kaydedildi: ' + sayi(r.v, 1));
+  });
+  const f = $('kutu').querySelector('form'), q = i => $('kutu').querySelector(i);
+  const ciz_ = () => { q('#vo2Alan').innerHTML = VO2_YONTEM[f.yontem.value][1].map(([k, a]) => alan(k, a, ilk[k] || '', k === 'kaynak' ? '' : OND + ' required')).join(''); q('#vo2Not').textContent = { mekik: 'Azami efor gerektirir; sakatlık ve hastalıkta yapılmaz.', basamak: '3 dakika: erkek 24, kadın 22 adım döngüsü/dk.', yuruyus: 'Olabildiğince hızlı yürüyüş; sporcularda gerçek değeri iyi yansıtmayabilir.', oran: 'Yaştan tahmin edilen HRmaks kullanmayın. Hatası büyüktür, yalnız kaba fikir verir.', olcum: '' }[f.yontem.value]; hes(); };
+  const hes = () => { try { q('#vo2Sonuc').textContent = 'Sonuç: ' + sayi(vo2Hesap(Object.fromEntries(new FormData(f)), x.s).v, 1) + ' ml/kg/dk'; } catch (e) { q('#vo2Sonuc').textContent = ''; } };
+  f.yontem.onchange = ciz_; f.addEventListener('input', hes); ciz_();
+}
+function olcumAc() {
+  const l = [[H.TEST_HRV, 'ms'], [H.TEST_NABIZ, 'atım/dk'], [H.TEST_HRR, 'atım/dk']];
+  formAc('Ölçüm ekle', `<div class="iz">${alan('Tarih', 'Tarih', bugun(), `type="date" max="${bugun()}" required`)}<label>Ölçüm<select name="Test">${l.map(([a]) => `<option>${a}</option>`).join('')}</select></label>${alan('Deger', 'Sonuç', '', OND + ' required')}${alan('Not', 'Cihaz / not', '', 'maxlength="100"')}</div><p class="sol" style="margin-top:8px">Göğüs bandı ya da ECG Logger sonucunu yazabilirsiniz. Ayda bir, sabah aynı koşulda ölçmek yeterlidir.</p>`, async k => {
+    const v = say(k.Deger), s = { [H.TEST_HRV]: [1, 300], [H.TEST_NABIZ]: [100, 240], [H.TEST_HRR]: [0, 120] }[k.Test];
+    if (v === null || v < s[0] || v > s[1]) throw new Error('Sonuç ' + s[0] + '–' + s[1] + ' arasında olmalı');
+    await cagri('kayitEkle', { tablo: 'Testler', kayit: { SporcuID: secili, Tarih: k.Tarih, Test: k.Test, Deger: v, Birim: l.find(q => q[0] === k.Test)[1], Not: k.Not } }); kapat(); await yenile(); bildir('Kaydedildi');
+  });
 }
 function notAc() { formAc('Sporcuya mesaj', '<label>Mesaj<textarea name="Metin" rows="5" maxlength="1000" required></textarea></label><p class="sol" style="margin-top:8px">Sporcu uygulamayı açtığında görür; telefon bildirimi gitmez.</p>', async k => { await cagri('kayitEkle', { tablo: 'Notlar', kayit: { SporcuID: secili, Tarih: bugun(), Metin: k.Metin } }); kapat(); await yenile(); bildir('Mesaj eklendi'); }, 'Gönder'); }
 

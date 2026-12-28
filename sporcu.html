@@ -157,7 +157,7 @@ function ciz() {
   $('antrenmanlar').innerHTML = V.Antrenman.slice().sort(yeniden).slice(0, 8).map(a => `<div class="sat"><div><b>${esc(a.Tip || 'Antrenman')}</b><span class="sol">${gunAy(a.Tarih)} ${esc(a.Saat)} · ${sayi(a.SureDk)} dk${a.OrtNabiz ? ' · ort. ' + sayi(a.OrtNabiz) + ' / maks. ' + sayi(a.MaksNabiz) : ''}</span></div><span>${a.RPE === '' ? 'Puansız' : 'Zorluk ' + a.RPE}</span></div>`).join('') || '<p class="bos">Henüz antrenman yok.</p>';
   $('polar').innerHTML = s.PolarBagli ? '<p>✅ Bağlı. Antrenmanı Polar Flow ile eşitlemen yeterli, buraya kendiliğinden gelir.</p>' : V.polarHazir ? '<p class="sol">Bir kez bağla; Polar Flow\'a eşitlenen antrenmanlar buraya kendiliğinden gelir.</p><button class="d tam" style="margin-top:10px" onclick="polarBagla(this)">Polar\'ı bağla</button>' : '<p class="sol">Polar Flow\'dan indirdiğin antrenman dosyasını yükleyebilirsin.</p>';
   $('fotoL').hidden = $('ekranL').hidden = !V.fotoHazir;
-  $('saatAcik').textContent = V.fotoHazir ? 'Huawei Health\'te uyku, nabız veya HRV ekranının görüntüsünü al, buradan seç. Okunan değerleri kontrol edip kaydet.' : 'Huawei Health uygulamasındaki değerleri buraya yaz. Göremediğini boş bırak.';
+  $('saatAcik').textContent = V.fotoHazir ? 'Huawei Health\'te uyku ve nabız ekranının görüntüsünü al, buradan seç. HRV\'yi haftada bir eklemen yeterli. Okunan değerleri kontrol edip kaydet.' : 'Huawei Health uygulamasındaki değerleri buraya yaz. Göremediğini boş bırak.';
   $('menu').textContent = s.MenuPlani || 'Diyetisyenin henüz plan eklemedi.';
   const y = H.yas(s.DogumTarihi, t), kucuk = y === null || y < 18;       // yaş bilinmiyorsa kafein satırı gösterilmez
   $('mac').innerHTML = rehber.macGunu.filter(r => !(kucuk && /kafein/i.test(r[1]))).map(([a, b]) => `<div class="sat"><div><b>${esc(a)}</b><span class="sol">${esc(b)}</span></div></div>`).join('');
@@ -294,7 +294,7 @@ $('dosya').onchange = e => { const f = e.target.files[0]; e.target.value = ''; i
 const polarBagla = d => calis(d, async () => { location.href = (await cagri('polarBaglanti')).adres; });
 
 // ── Saat ──
-const SAAT = [['UykuDk', 'Toplam uyku (sa:dk)', 1], ['DerinDk', 'Derin uyku (sa:dk)', 1], ['RemDk', 'REM uyku (sa:dk)', 1], ['UykuSkoru', 'Uyku puanı'], ['DinlenikNabiz', 'Dinlenik nabız'], ['HRV', 'HRV (ms)'], ['SpO2', 'SpO₂ (%)'], ['StresSkoru', 'Stres'], ['Adim', 'Adım']];
+const SAAT = [['UykuDk', 'Toplam uyku (sa:dk)', 1], ['DerinDk', 'Derin uyku (sa:dk)', 1], ['RemDk', 'REM uyku (sa:dk)', 1], ['UykuSkoru', 'Uyku puanı'], ['DinlenikNabiz', 'Dinlenik nabız'], ['HRV', 'HRV (ms) · haftada 1 yeter'], ['SpO2', 'SpO₂ (%)'], ['StresSkoru', 'Stres'], ['Adim', 'Adım']];
 $('saatAlan').innerHTML = SAAT.map(([k, a, s]) => `<label>${a}<input ${s ? 'placeholder="7:20"' : ''} inputmode="${s ? 'text' : 'numeric'}" id="w_${k}"></label>`).join('');
 const saatYaz = (k, s, v) => { $('w_' + k).value = v === '' || v === undefined ? '' : s ? Math.floor(v / 60) + ':' + String(v % 60).padStart(2, '0') : v; };
 function saatDoldur() { const g = gunluk(); SAAT.forEach(([k, , s]) => saatYaz(k, s, g[k])); }
