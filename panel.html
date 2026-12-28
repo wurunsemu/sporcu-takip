@@ -54,7 +54,26 @@ const rozet = d => `<span class="dr ${d}" data-i="${DR[d][0]}">${DR[d][1]}</span
 
 function cikis() { localStorage.removeItem(AN); sessionStorage.removeItem(AN); anahtar = ''; D = null; $('uyg').hidden = true; $('giris').hidden = false; }
 $('giris').onsubmit = e => { e.preventDefault(); calis(e.submitter, async () => { anahtar = $('g_anahtar').value.trim(); await yenile(); ($('g_hatirla').checked ? localStorage : sessionStorage).setItem(AN, anahtar); $('g_anahtar').value = ''; }); };
-async function yenile() { D = await cagri('panelVeri'); $('giris').hidden = true; $('uyg').hidden = false; $('zaman').textContent = 'Güncellendi: ' + D.zaman.slice(11, 16); hazirla(); ciz(); }
+let yenileNo = 0;
+async function yenile() { const no = ++yenileNo, d = await cagri('panelVeri'); if (no !== yenileNo) return; D = d; $('giris').hidden = true; $('uyg').hidden = false; $('zaman').textContent = 'Güncellendi: ' + D.zaman.slice(11, 16); hazirla(); ciz(); }
+
+// Panel açıkken sporcunun yeni kaydı kendiliğinden gelir. Yazı yazarken, pencere açıkken ve rapor ekranlarında dokunmaz.
+const YENILEME_SN = 60;
+const mesgul = () => document.hidden || !D || !$('giris').hidden || $('kutu').open || ['besin', 'rapor'].includes(sekme) || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName);
+let sonYenile = 0;
+async function sessizYenile() {
+  if (mesgul()) return;
+  const no = ++yenileNo; sonYenile = Date.now();
+  try {
+    const d = await cagri('panelVeri');
+    if (no !== yenileNo || mesgul()) return;                       // bu arada elle yenilendi ya da bir şey açıldı
+    const ayni = JSON.stringify({ ...d, zaman: '' }) === JSON.stringify({ ...D, zaman: '' });
+    D = d; $('zaman').textContent = 'Güncellendi: ' + D.zaman.slice(11, 16);
+    if (!ayni) { hazirla(); ciz(); }
+  } catch (e) {}                                                   // geçici bağlantı sorunu: sonraki turda yeniden dener
+}
+setInterval(sessizYenile, YENILEME_SN * 1000);
+document.addEventListener('visibilitychange', () => { if (Date.now() - sonYenile > 15000) sessizYenile(); });
 
 let S = {};
 function hazirla() {
@@ -107,15 +126,22 @@ function grafikler(x) {
 // Sporcunun gördüğü listenin aynısı; dün de görünür ki ertesi sabah bakılabilsin
 function gunlukKontrolHtml(x) {
   const t = bugun(), k = [t, H.gunEkle(t, -1)].map(g => H.gunlukKontrol(x.v.gunluk, x.v.ogun, x.v.antrenman, g, x.s.HedefSu));
-  const h = m => `<td><span class="kon ${m.durum}"><i aria-hidden="true">${{ tamam: '✓', eksik: '✗', yok: '–' }[m.durum]}</i>${esc(m.bilgi)}</span></td>`;
-  return `<div class="k"><h2>Günlük kontrol</h2><div class="tk"><table><thead><tr><th></th><th>Bugün · ${k[0].tamam}/${k[0].toplam}</th><th>Dün · ${k[1].tamam}/${k[1].toplam}</th></tr></thead><tbody>${k[0].liste.map((m, i) => `<tr><th>${m.ad}</th>${h(m)}${h(k[1].liste[i])}</tr>`).join('')}</tbody></table></div><p class="sol" style="margin-top:8px">Öğünlerde ✓ en az 3 öğün demektir; ara öğün, içecek ve yağ unutulmuş olabilir. Antrenman kaydı yoksa dinlenme günü olabilir.</p></div>`;
+  const bilgi = (m, g) => { const k = x.v.gunluk.find(r => r.Tarih === g) || {}; return m.durum !== 'tamam' ? m.bilgi : m.k === 'sabah' ? 'Hooper ' + k.Hooper + '/28' : m.k === 'saat' ? 'Uyku ' + saatDk(say(k.UykuDk)) : m.bilgi; };
+  const h = (m, g) => `<td><span class="kon ${m.durum}"><i aria-hidden="true">${{ tamam: '✓', eksik: '✗', yok: '–' }[m.durum]}</i>${esc(bilgi(m, g))}</span></td>`;
+  return `<div class="k"><h2>Günlük kontrol</h2><div class="tk"><table><thead><tr><th></th><th>Bugün · ${k[0].tamam}/${k[0].toplam}</th><th>Dün · ${k[1].tamam}/${k[1].toplam}</th></tr></thead><tbody>${k[0].liste.map((m, i) => `<tr><th>${m.ad}</th>${h(m, t)}${h(k[1].liste[i], H.gunEkle(t, -1))}</tr>`).join('')}</tbody></table></div><p class="sol" style="margin-top:8px">Öğünlerde ✓ en az 3 öğün demektir; ara öğün, içecek ve yağ unutulmuş olabilir. Antrenman kaydı yoksa dinlenme günü olabilir.</p></div>`;
+}
+
+function sabahHtml(x) {
+  const l = gunler(7).slice().reverse().map(t => x.v.gunluk.find(k => k.Tarih === t)).filter(k => k && ['Uyku', 'Yorgunluk', 'Stres', 'KasAgrisi', 'IdrarRengi', 'UykuDk', 'DinlenikNabiz', 'HRV'].some(a => say(k[a]) !== null));
+  const ek = k => [say(k.AgriSiddet) ? 'Ağrı ' + k.AgriSiddet + '/10' + (k.AgriBolge ? ' (' + k.AgriBolge + ')' : '') : '', k.Hastalik && k.Hastalik !== 'hayır' ? 'Hastalık: ' + k.Hastalik : '', k.Not || ''].filter(Boolean).join(' · ');
+  return `<div class="k"><h2>Sabah kontrolü ve saat · son 7 gün</h2>${l.length ? `<div class="tk"><table><thead><tr><th>Gün</th><th>Hooper</th><th>Uyku kalitesi</th><th>Yorgunluk</th><th>Stres</th><th>Kas ağrısı</th><th>İdrar rengi</th><th>Uyku süresi</th><th>Nabız</th><th>HRV</th><th>Ağrı, hastalık, not</th></tr></thead><tbody>${l.map(k => `<tr><td>${gunAy(k.Tarih)}</td><td>${say(k.Hooper) === null ? '–' : '<b>' + sayi(k.Hooper) + '</b>/28'}</td><td>${sayi(k.Uyku)}</td><td>${sayi(k.Yorgunluk)}</td><td>${sayi(k.Stres)}</td><td>${sayi(k.KasAgrisi)}</td><td>${sayi(k.IdrarRengi)}</td><td>${saatDk(say(k.UykuDk))}</td><td>${sayi(k.DinlenikNabiz)}</td><td>${sayi(k.HRV)}</td><td>${esc(ek(k)) || '–'}</td></tr>`).join('')}</tbody></table></div><p class="sol" style="margin-top:8px">Dört soru 1–7 arasıdır: 1 en iyi, 7 en kötü. Hooper toplamlarıdır (4–28), düşük olması iyidir. İdrar rengi 1–8, koyulaştıkça artar.</p>` : '<p class="sol">Son 7 günde kayıt yok.</p>'}</div>`;
 }
 
 const EKRAN = {
   ozet(x) {
     const t = bugun(), y = H.yukOzeti(x.v.antrenman, t), b = H.beslenmeOrtalamasi(x.v.ogun, t), ea = H.enerjiKullanilabilirligi(x.v.ogun, x.v.antrenman, sonV(x), t), g = grafikler(x), son7 = gunler(7);
     const sabah = x.v.gunluk.filter(k => k.Hooper && son7.includes(k.Tarih)).length, okunmamis = x.v.not.filter(n => !n.Okundu).length;
-    return `${gunlukKontrolHtml(x)}<div class="k"><h2>Bugün bakılacaklar</h2>${x.u.map(u => `<div class="uy"><div>${rozet(u.seviye)}</div><div><b>${esc(u.baslik)}</b><p>${esc(u.kanit)}</p><p><b>Öneri:</b> ${esc(u.oneri)}</p></div></div>`).join('') || '<p>Kurallara takılan bir bulgu yok.</p>'}<p class="sol" style="margin-top:8px">Uyarılar kurala dayalı hatırlatmalardır, tanı değildir.</p></div>
+    return `${gunlukKontrolHtml(x)}${sabahHtml(x)}<div class="k"><h2>Bugün bakılacaklar</h2>${x.u.map(u => `<div class="uy"><div>${rozet(u.seviye)}</div><div><b>${esc(u.baslik)}</b><p>${esc(u.kanit)}</p><p><b>Öneri:</b> ${esc(u.oneri)}</p></div></div>`).join('') || '<p>Kurallara takılan bir bulgu yok.</p>'}<p class="sol" style="margin-top:8px">Uyarılar kurala dayalı hatırlatmalardır, tanı değildir.</p></div>
     <div class="iz">${kpi('Haftalık yük', sayi(y.akut), 'Önceki hafta ' + sayi(y.oncekiHafta))}${kpi('Yük oranı (7/28)', y.oran === null ? '–' : sayi(y.oran, 2), y.oran === null ? `28 gün gerekli, ${y.gecmis} gün var` : '4 hafta ort. ' + sayi(y.kronik))}${kpi('Enerji kullanılabilirliği', ea.deger === null ? '–' : sayi(ea.deger, 1), ea.deger === null ? esc(ea.neden) : `kcal/kg YK · ${ea.gun} tam gün`)}${kpi('Protein', b.tamGun >= 3 && kilo(x) ? sayi(b.protein / kilo(x), 1) + ' g/kg' : '–', b.tamGun + ' tam gün')}${kpi('Kayıt düzeni', sabah + '/7', `sabah kontrolü · ${b.kayitliGun}/7 beslenme`)}</div>
     ${sureSec()}<div class="iki">${g.yuk()}${g.hrv()}${g.rhr()}${g.uyku()}${g.hooper()}${g.kilo()}</div>
     <div class="k"><h2>Müsabakalar</h2>${x.v.musabaka.filter(m => m.Tarih >= t).map(m => `<p>${gunAy(m.Tarih)} · <b>${esc(m.Ad)}</b> <button class="d ik kc" onclick="kayitSil(this,'Musabaka','${esc(m.ID)}')">Sil</button></p>`).join('') || '<p class="sol">Yaklaşan müsabaka yok.</p>'}<button class="d ik kc" style="margin-top:10px" onclick="kayitAc('Musabaka')">Müsabaka ekle</button></div>
