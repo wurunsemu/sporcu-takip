@@ -1,24 +1,28 @@
 // Tek serilik küçük grafikler (çizgi / çubuk). Her grafikte değer balonu ve veri tablosu vardır.
-/** veri: [{t:'yyyy-MM-dd', v:sayı|null}] · bant: [alt, üst] ya da null · sifir: eksen 0'dan başlasın */
+/** veri: [{t:'yyyy-MM-dd', v:sayı|null}] · bant: [alt, üst] ya da null · sifir: eksen 0'dan başlasın
+ *  eksen: [alt, üst, adım] sabit eksen · esik: [değer] kesik çizgi · dar: küçük kart · tek günlük kayıt da çizilir */
 function grafik(o) {
   const v = o.veri, var_ = v.filter(x => x.v !== null);
-  const bas = `<h2>${esc(o.baslik)} <span class="sol" style="font-weight:400">${esc(o.birim)}</span></h2>`;
-  if (var_.length < (o.en || 2)) return `<div class="k">${bas}<p class="bos">Grafik için yeterli kayıt yok.</p></div>`;
-  const G = 560, Y = 170, sl = 44, sg = 10, ust = 12, alt = 24, gw = G - sl - sg, gh = Y - ust - alt;
-  const hepsi = var_.map(x => x.v).concat(o.bant || []);
+  const sonK = var_[var_.length - 1];
+  const bas = `<div class="grafb"><h2>${esc(o.baslik)} <span class="sol" style="font-weight:400">${esc(o.birim)}</span></h2>${sonK ? `<div><b>${sayi(sonK.v, o.ondalik || 0)}</b> <span class="sol">${gunAy(sonK.t)}</span></div>` : ''}</div>`;
+  if (var_.length < (o.en || 1)) return `<div class="k">${bas}<p class="bos">Bu dönemde kayıt yok.</p></div>`;
+  const G = o.dar ? 300 : 560, Y = o.dar ? 150 : 170, sl = 44, sg = 10, ust = 12, alt = 24, gw = G - sl - sg, gh = Y - ust - alt;
+  const hepsi = var_.map(x => x.v).concat(o.bant || [], o.esik || []);
   let mn = o.tur === 'cubuk' || o.sifir ? 0 : Math.min(...hepsi), mx = Math.max(...hepsi);
   if (mx === mn) { mx += 1; if (mn) mn -= 1; }
-  const ham = (mx - mn) / 3, us = 10 ** Math.floor(Math.log10(ham)), adim = [1, 2, 2.5, 5, 10].map(k => k * us).find(k => k >= ham);
+  const ham = (mx - mn) / 3, us = 10 ** Math.floor(Math.log10(ham)), adim = o.eksen ? o.eksen[2] : [1, 2, 2.5, 5, 10].map(k => k * us).find(k => k >= ham);
   mn = Math.floor(mn / adim) * adim; mx = Math.ceil(mx / adim) * adim;
+  if (o.eksen) { mn = o.eksen[0]; mx = o.eksen[1]; }
   const w = gw / v.length, X = i => sl + w * (i + .5), YY = d => ust + gh - (d - mn) / (mx - mn) * gh;
   let s = '';
   for (let k = mn; k <= mx + adim / 1e6; k += adim) s += `<line x1="${sl}" x2="${G - sg}" y1="${YY(k)}" y2="${YY(k)}" class="iz-c"/><text x="${sl - 7}" y="${YY(k) + 4}" text-anchor="end">${sayi(k, adim < 1 ? 1 : 0)}</text>`;
   if (o.bant) { const y1 = YY(o.bant[1]), y2 = YY(o.bant[0]); s += `<rect x="${sl}" y="${y1}" width="${gw}" height="${Math.max(2, y2 - y1)}" class="bant"/>`; }
-  const her = Math.ceil(v.length / 6);
-  v.forEach((x, i) => { if ((v.length - 1 - i) % her === 0) s += `<text x="${X(i)}" y="${Y - 6}" text-anchor="${i === v.length - 1 ? 'end' : 'middle'}">${gunAy(x.t)}</text>`; });
+  (o.esik || []).forEach(e => { s += `<line x1="${sl}" x2="${G - sg}" y1="${YY(e)}" y2="${YY(e)}" class="esik"/>`; });
+  const her = Math.ceil(v.length / (o.dar ? 4 : 7));
+  v.forEach((x, i) => { if ((v.length - 1 - i) % her === 0) s += `<text x="${X(i)}" y="${Y - 6}" text-anchor="${i === v.length - 1 && w < 40 ? 'end' : 'middle'}">${gunAy(x.t)}</text>`; });
   if (o.tur === 'cubuk') {
-    const b = Math.min(22, Math.max(2, w - 2));
-    v.forEach((x, i) => { if (x.v) { const y = YY(x.v), h = YY(0) - y, r = Math.min(4, h, b / 2); s += `<path class="cubuk" d="M${X(i) - b / 2},${YY(0)}v${-(h - r)}q0,${-r} ${r},${-r}h${b - 2 * r}q${r},0 ${r},${r}v${h - r}z"/>`; } });
+    const b = Math.min(24, Math.max(2, w - 2));
+    v.forEach((x, i) => { if (x.v) { const y = YY(x.v), h = YY(mn) - y, r = Math.min(4, h, b / 2); s += `<path class="cubuk" d="M${X(i) - b / 2},${YY(mn)}v${-(h - r)}q0,${-r} ${r},${-r}h${b - 2 * r}q${r},0 ${r},${r}v${h - r}z"/>`; } });
   } else {
     // Boş günler çizgiyi böler: 3 günden uzun boşluk düz çizgiyle kapatılmaz
     let d = '', once = null;
